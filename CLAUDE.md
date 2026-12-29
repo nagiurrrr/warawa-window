@@ -137,6 +137,7 @@
 ## ビルドと配布
 
 - main への push で `.github/workflows/build.yml` が `./gradlew assembleRelease` を実行し、`build-<実行番号>` のリリースに `warawa-window.apk` を添付する。最新は `releases/latest/download/warawa-window.apk` で取れる。
+- GitHub Actions はコミットハッシュで、Gradle 本体は `distributionSha256Sum` で固定する。上げるときは両方の値も更新する。
 - `versionCode` は環境変数 `GITHUB_RUN_NUMBER`（なければ 1）。
 - 署名はすべてのビルドで `app/warawa.keystore`（別名 `warawa`、パスワード `android`）を使う。上書きインストールのための固定鍵で、秘密ではない。
 - ビルドが失敗したら、GitHub の Actions のログを読んで直す。
