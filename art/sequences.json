@@ -1,0 +1,254 @@
+{
+  "layers": [
+    "warawa_bg",
+    "tail",
+    "warawa_body",
+    "face"
+  ],
+  "viewport": [
+    140,
+    128
+  ],
+  "moods": {
+    "futsuu": {
+      "face": [
+        "warawa_face_futsuu_0",
+        "warawa_face_futsuu_0",
+        "warawa_face_futsuu_0",
+        "warawa_face_futsuu_0",
+        "warawa_face_futsuu_0",
+        "warawa_face_futsuu_1",
+        "warawa_face_futsuu_0",
+        "warawa_face_futsuu_0",
+        "warawa_face_futsuu_0",
+        "warawa_face_futsuu_2",
+        "warawa_face_futsuu_0",
+        "warawa_face_futsuu_0"
+      ],
+      "faceIntervalMs": 500,
+      "tail": [
+        "warawa_tail_0",
+        "warawa_tail_1",
+        "warawa_tail_0",
+        "warawa_tail_2"
+      ],
+      "tailIntervalMs": 1500
+    },
+    "hanasu": {
+      "face": [
+        "warawa_face_hanasu_0",
+        "warawa_face_hanasu_1",
+        "warawa_face_hanasu_0",
+        "warawa_face_hanasu_1",
+        "warawa_face_hanasu_0",
+        "warawa_face_hanasu_2",
+        "warawa_face_hanasu_0",
+        "warawa_face_hanasu_1",
+        "warawa_face_hanasu_0",
+        "warawa_face_hanasu_1",
+        "warawa_face_hanasu_0",
+        "warawa_face_hanasu_1"
+      ],
+      "faceIntervalMs": 500,
+      "tail": [
+        "warawa_tail_0",
+        "warawa_tail_1",
+        "warawa_tail_0",
+        "warawa_tail_2"
+      ],
+      "tailIntervalMs": 1500
+    },
+    "tereru_awawa": {
+      "face": [
+        "warawa_face_tereru_awawa_0",
+        "warawa_face_tereru_awawa_1",
+        "warawa_face_tereru_awawa_2",
+        "warawa_face_tereru_awawa_3",
+        "warawa_face_tereru_awawa_4",
+        "warawa_face_tereru_awawa_5",
+        "warawa_face_tereru_awawa_0",
+        "warawa_face_tereru_awawa_1",
+        "warawa_face_tereru_awawa_2",
+        "warawa_face_tereru_awawa_3",
+        "warawa_face_tereru_awawa_4",
+        "warawa_face_tereru_awawa_5"
+      ],
+      "faceIntervalMs": 500,
+      "tail": [
+        "warawa_tail_3",
+        "warawa_tail_4",
+        "warawa_tail_3",
+        "warawa_tail_5"
+      ],
+      "tailIntervalMs": 1500
+    },
+    "tereru_pushu": {
+      "face": [
+        "warawa_face_tereru_pushu_0",
+        "warawa_face_tereru_pushu_1",
+        "warawa_face_tereru_pushu_0",
+        "warawa_face_tereru_pushu_1",
+        "warawa_face_tereru_pushu_2",
+        "warawa_face_tereru_pushu_3",
+        "warawa_face_tereru_pushu_0",
+        "warawa_face_tereru_pushu_1",
+        "warawa_face_tereru_pushu_0",
+        "warawa_face_tereru_pushu_1",
+        "warawa_face_tereru_pushu_2",
+        "warawa_face_tereru_pushu_3"
+      ],
+      "faceIntervalMs": 500,
+      "tail": [
+        "warawa_tail_3",
+        "warawa_tail_4",
+        "warawa_tail_3",
+        "warawa_tail_5"
+      ],
+      "tailIntervalMs": 1500
+    },
+    "fufun": {
+      "face": [
+        "warawa_face_fufun_0",
+        "warawa_face_fufun_1",
+        "warawa_face_fufun_1",
+        "warawa_face_fufun_0",
+        "warawa_face_fufun_1",
+        "warawa_face_fufun_1",
+        "warawa_face_fufun_0",
+        "warawa_face_fufun_1",
+        "warawa_face_fufun_1",
+        "warawa_face_fufun_0",
+        "warawa_face_fufun_1",
+        "warawa_face_fufun_1"
+      ],
+      "faceIntervalMs": 500,
+      "tail": [
+        "warawa_tail_6",
+        "warawa_tail_7",
+        "warawa_tail_6",
+        "warawa_tail_8"
+      ],
+      "tailIntervalMs": 1500
+    },
+    "doya": {
+      "face": [
+        "warawa_face_doya_0",
+        "warawa_face_doya_1",
+        "warawa_face_doya_0",
+        "warawa_face_doya_1",
+        "warawa_face_doya_0",
+        "warawa_face_doya_1",
+        "warawa_face_doya_0",
+        "warawa_face_doya_1",
+        "warawa_face_doya_0",
+        "warawa_face_doya_1",
+        "warawa_face_doya_0",
+        "warawa_face_doya_1"
+      ],
+      "faceIntervalMs": 500,
+      "tail": [
+        "warawa_tail_4",
+        "warawa_tail_9",
+        "warawa_tail_4",
+        "warawa_tail_10"
+      ],
+      "tailIntervalMs": 1500
+    },
+    "aburaage": {
+      "face": [
+        "warawa_face_aburaage_0",
+        "warawa_face_aburaage_1",
+        "warawa_face_aburaage_0",
+        "warawa_face_aburaage_1",
+        "warawa_face_aburaage_0",
+        "warawa_face_aburaage_1",
+        "warawa_face_aburaage_0",
+        "warawa_face_aburaage_1",
+        "warawa_face_aburaage_0",
+        "warawa_face_aburaage_1",
+        "warawa_face_aburaage_0",
+        "warawa_face_aburaage_1"
+      ],
+      "faceIntervalMs": 500,
+      "tail": [
+        "warawa_tail_6",
+        "warawa_tail_11",
+        "warawa_tail_6",
+        "warawa_tail_12"
+      ],
+      "tailIntervalMs": 1500
+    },
+    "utouto": {
+      "face": [
+        "warawa_face_utouto_0",
+        "warawa_face_utouto_1",
+        "warawa_face_utouto_2",
+        "warawa_face_utouto_3",
+        "warawa_face_utouto_1",
+        "warawa_face_utouto_4",
+        "warawa_face_utouto_3",
+        "warawa_face_utouto_5",
+        "warawa_face_utouto_4",
+        "warawa_face_utouto_0",
+        "warawa_face_utouto_5",
+        "warawa_face_utouto_2"
+      ],
+      "faceIntervalMs": 500,
+      "tail": [
+        "warawa_tail_13",
+        "warawa_tail_0",
+        "warawa_tail_13",
+        "warawa_tail_3"
+      ],
+      "tailIntervalMs": 1500
+    },
+    "utouto_yodare": {
+      "face": [
+        "warawa_face_utouto_yodare_0",
+        "warawa_face_utouto_yodare_1",
+        "warawa_face_utouto_yodare_2",
+        "warawa_face_utouto_yodare_3",
+        "warawa_face_utouto_yodare_4",
+        "warawa_face_utouto_yodare_5",
+        "warawa_face_utouto_yodare_6",
+        "warawa_face_utouto_yodare_7",
+        "warawa_face_utouto_yodare_5",
+        "warawa_face_utouto_yodare_8",
+        "warawa_face_utouto_yodare_7",
+        "warawa_face_utouto_yodare_9"
+      ],
+      "faceIntervalMs": 500,
+      "tail": [
+        "warawa_tail_13",
+        "warawa_tail_0",
+        "warawa_tail_13",
+        "warawa_tail_3"
+      ],
+      "tailIntervalMs": 1500
+    },
+    "sune": {
+      "face": [
+        "warawa_face_sune_0",
+        "warawa_face_sune_0",
+        "warawa_face_sune_0",
+        "warawa_face_sune_0",
+        "warawa_face_sune_0",
+        "warawa_face_sune_0",
+        "warawa_face_sune_0",
+        "warawa_face_sune_1",
+        "warawa_face_sune_0",
+        "warawa_face_sune_0",
+        "warawa_face_sune_0",
+        "warawa_face_sune_0"
+      ],
+      "faceIntervalMs": 500,
+      "tail": [
+        "warawa_tail_5",
+        "warawa_tail_13",
+        "warawa_tail_5",
+        "warawa_tail_13"
+      ],
+      "tailIntervalMs": 1500
+    }
+  }
+}
