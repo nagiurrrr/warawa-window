@@ -30,7 +30,8 @@ object BubbleImage {
         val left = if (tailLeft) tail else 0f
         val top = if (tailLeft) 0f else tail
 
-        val box = Path().apply { addRoundRect(left, top, w.toFloat(), h.toFloat(), 16 * dp, 16 * dp, Path.Direction.CW) }
+        val corner = context.resources.getDimension(R.dimen.corner)
+        val box = Path().apply { addRoundRect(left, top, w.toFloat(), h.toFloat(), corner, corner, Path.Direction.CW) }
         val point = if (tailLeft) triangle(tail, h / 2f - tail, 0f, h / 2f, tail, h / 2f + tail)
         else triangle(w / 2f - tail, tail, w / 2f, 0f, w / 2f + tail, tail)
         // One path, so the translucent color is not doubled where the two parts meet.
@@ -51,17 +52,22 @@ object BubbleImage {
         return bitmap
     }
 
-    /** A pill-shaped button in the same font and colors as the bubble. */
-    fun button(context: Context, text: String, sky: Sky): Bitmap {
+    /** An outlined button in the same font as the bubble, [width] dp wide. */
+    fun button(context: Context, text: String, sky: Sky, width: Float): Bitmap {
         val dp = context.resources.displayMetrics.density
-        val bitmap = Bitmap.createBitmap((124 * dp).toInt(), (34 * dp).toInt(), Bitmap.Config.ARGB_8888)
+        val bitmap = Bitmap.createBitmap((width * dp).toInt().coerceAtLeast(1), (34 * dp).toInt(), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val w = bitmap.width.toFloat()
         val h = bitmap.height.toFloat()
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        paint.color = context.getColor(sky.bubble)
-        canvas.drawRoundRect(0f, 0f, w, h, h / 2, h / 2, paint)
-        paint.color = context.getColor(R.color.bubble_ink)
+        // The day sky is too light for the cream ink, so the day button uses the opaque bubble color.
+        paint.color = if (sky == Sky.DAY) context.getColor(sky.bubble) or 0xFF000000.toInt() else context.getColor(R.color.bubble_ink)
+        val line = 1.5f * dp
+        val corner = context.resources.getDimension(R.dimen.corner) - line / 2
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = line
+        canvas.drawRoundRect(line / 2, line / 2, w - line / 2, h - line / 2, corner, corner, paint)
+        paint.style = Paint.Style.FILL
         paint.typeface = context.resources.getFont(R.font.zen_maru_gothic_medium)
         paint.textSize = 16 * dp
         paint.textAlign = Paint.Align.CENTER

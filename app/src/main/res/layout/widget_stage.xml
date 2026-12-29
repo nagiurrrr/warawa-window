@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The four stacked layers of わらわ. All share one viewport, so fitCenter keeps them aligned. -->
+<!-- The four stacked layers of わらわ. All share one viewport, so fitCenter keeps them aligned.
+     The background is the frame around her. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/panel"
+    android:backgroundTint="@color/bubble_night"
+    android:clipToOutline="true"
     android:contentDescription="@string/stage_description">
 
     <ImageView

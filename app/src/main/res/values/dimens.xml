@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Every rounded corner: the widget itself, わらわ's frame, the button and the speech bubble. -->
+    <dimen name="corner">12dp</dimen>
+</resources>

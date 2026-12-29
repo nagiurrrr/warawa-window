@@ -45,7 +45,7 @@ object WidgetRenderer {
             size.height >= 250 -> R.layout.widget_tall to
                 BubbleImage.draw(context, scene.text, sky, size.width - 20, 112f, padY = 12f, tailLeft = false)
             size.width >= 250 -> R.layout.widget_wide to
-                BubbleImage.draw(context, scene.text, sky, size.width / 2 - 5, size.height * 0.8f - 20, padY = 12f, tailLeft = true)
+                BubbleImage.draw(context, scene.text, sky, size.width / 2 - 10, size.height * 0.8f - 20, padY = 12f, tailLeft = true)
             else -> R.layout.widget_small to
                 BubbleImage.draw(context, scene.text, sky, size.width - 16, 60f, padY = 6f, tailLeft = false)
         }
@@ -56,13 +56,16 @@ object WidgetRenderer {
             fill(context, this, R.id.tail_flipper, frames.tail, frames.tailIntervalMs)
             setInt(android.R.id.background, "setBackgroundResource", sky.background)
             setImageViewResource(R.id.scenery, sky.scenery)
+            setColorStateList(R.id.stage, "setBackgroundTintList", sky.bubble)
             setImageViewBitmap(R.id.bubble, bubble)
             setContentDescription(R.id.bubble, scene.text)
             setOnClickPendingIntent(R.id.stage, broadcast(context, WidgetActionReceiver.ACTION_REACT, 1))
             setOnClickPendingIntent(R.id.bubble, broadcast(context, WidgetActionReceiver.ACTION_TALK, 2))
             // widget_small has no room for the button.
             if (layoutId != R.layout.widget_small) {
-                setImageViewBitmap(R.id.chat, BubbleImage.button(context, context.getString(R.string.open_claude), sky))
+                // As wide as わらわ's frame in each layout.
+                val width = if (layoutId == R.layout.widget_wide) size.width / 2 - 18 else size.width - 20
+                setImageViewBitmap(R.id.chat, BubbleImage.button(context, context.getString(R.string.open_claude), sky, width))
                 setOnClickPendingIntent(R.id.chat, openChat(context, scene.text))
             }
         }

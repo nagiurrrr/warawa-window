@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 4x2 (default): stage on the left up to the widget's edges, bubble on the right.
+<!-- 4x2 (default): framed stage and a button of the same width on the left, bubble on the right.
+     The 8dp on the left half matches the bubble's tail, so the frame and the bubble are equally wide.
+     clipToOutline on the background keeps the launcher from rounding the corners further.
      The outer layout is transparent: 10% of the height stays empty above and below. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -14,13 +16,16 @@
         android:layout_height="0dp"
         android:layout_weight="8"
         android:background="@drawable/widget_bg_night"
-        android:orientation="horizontal">
+        android:clipToOutline="true"
+        android:orientation="horizontal"
+        android:padding="10dp">
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingEnd="8dp">
 
             <include
                 android:id="@+id/stage"
@@ -31,10 +36,9 @@
 
             <ImageView
                 android:id="@+id/chat"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginBottom="8dp"
+                android:layout_marginTop="6dp"
                 android:contentDescription="@string/open_claude" />
         </LinearLayout>
 
@@ -42,9 +46,6 @@
             android:id="@+id/bubble"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginTop="10dp"
-            android:layout_marginEnd="10dp"
-            android:layout_marginBottom="10dp"
             android:layout_weight="1"
             android:scaleType="centerInside" />
     </LinearLayout>

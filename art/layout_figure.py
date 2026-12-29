@@ -10,7 +10,7 @@ img = Image.new("RGB", (1280, 760), PAGE); d = ImageDraw.Draw(img)
 
 def widget(x, y, w, h, title):
     d.text((x, y - 44), title, fill=INK, font=f(26, True))
-    d.rounded_rectangle((x, y, x + w, y + h), 28, fill=SKY)
+    d.rounded_rectangle((x, y, x + w, y + h), 14, fill=SKY)
 
 def stage(x, y, w, h):
     d.rounded_rectangle((x, y, x + w, y + h), 14, outline=LINE, width=3, fill="#3A3168")
@@ -18,18 +18,18 @@ def stage(x, y, w, h):
     d.text((x + w / 2, y + h / 2 + 18), "（わらわ本体）", fill="#D2C6E6", font=f(18), anchor="mm")
 
 def bubble(x, y, w, h, size):
-    d.rounded_rectangle((x, y, x + w, y + h), 16, fill=CARD)
+    d.rounded_rectangle((x, y, x + w, y + h), 14, fill=CARD)
     d.text((x + 16, y + h / 2), "吹き出し（%s）" % size, fill=INK, font=f(22), anchor="lm")
     d.text((x + w - 14, y + h - 8), "▼", fill=BTN, font=f(18), anchor="rs")
 
-def chat(cx, y):
-    d.rounded_rectangle((cx - 75, y, cx + 75, y + 34), 17, fill=CARD)
-    d.text((cx, y + 17), "詳しく話す", fill=INK, font=f(18), anchor="mm")
+def chat(x, y, w):
+    d.rounded_rectangle((x, y, x + w, y + 38), 14, outline=CARD, width=3)
+    d.text((x + w / 2, y + 19), "詳しく話す", fill=CARD, font=f(18), anchor="mm")
 
 # 横長 4x2
 x, y = 40, 80; widget(x, y, 640, 300, "横長 4×2（既定）")
-stage(x + 8, y + 8, 300, 234); chat(x + 158, y + 252)
-bubble(x + 316, y + 20, 304, 260, "自動で調整")
+stage(x + 20, y + 20, 292, 212); chat(x + 20, y + 242, 292)
+bubble(x + 328, y + 20, 292, 260, "自動で調整")
 
 # 小 2x2
 x, y = 740, 80; widget(x, y, 300, 300, "小 2×2")
@@ -39,7 +39,7 @@ bubble(x + 20, y + 186, 260, 94, "高さ60dp")
 # 縦長・大
 x, y = 40, 450; widget(x, y, 640, 280 , "縦長・大（高さ3セル以上）")
 stage(x + 20, y + 16, 600, 120)
-bubble(x + 20, y + 146, 600, 76, "高さ112dp"); chat(x + 320, y + 234)
+bubble(x + 20, y + 146, 600, 76, "高さ112dp"); chat(x + 20, y + 230, 600)
 
 # notes
 nx, ny = 740, 470

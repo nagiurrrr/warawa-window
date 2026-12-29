@@ -4,5 +4,5 @@
         android:angle="270"
         android:endColor="@color/sky_day_bottom"
         android:startColor="@color/sky_day_top" />
-    <corners android:radius="@android:dimen/system_app_widget_background_radius" />
+    <corners android:radius="@dimen/corner" />
 </shape>

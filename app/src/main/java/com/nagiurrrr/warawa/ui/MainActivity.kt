@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.Font
@@ -261,7 +262,7 @@ private fun Bubble(text: String, sky: Sky) {
                     color,
                 )
             }
-            .background(color, RoundedCornerShape(16.dp))
+            .background(color, RoundedCornerShape(dimensionResource(R.dimen.corner)))
             .padding(14.dp),
     )
 }
@@ -283,7 +284,7 @@ private fun Stage(mood: String, sky: Sky, modifier: Modifier = Modifier) {
     val layers = listOf(sky.scenery) +
         listOf(frames.tail[tail % frames.tail.size], "warawa_body", frames.face[face % frames.face.size]).map(assets::drawable)
     val colors = listOf(sky.top, sky.bottom).map { colorResource(it).copy(alpha = 1f) }
-    Box(modifier.aspectRatio(140f / 128f).background(Brush.verticalGradient(colors), RoundedCornerShape(20.dp))) {
+    Box(modifier.aspectRatio(140f / 128f).background(Brush.verticalGradient(colors), RoundedCornerShape(dimensionResource(R.dimen.corner)))) {
         layers.forEach { id ->
             Image(
                 painterResource(id),
