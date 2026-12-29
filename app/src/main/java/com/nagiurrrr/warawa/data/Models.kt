@@ -19,11 +19,7 @@ data class MoodFrames(
 )
 
 @Serializable
-data class Sequences(
-    val layers: List<String> = emptyList(),
-    val viewport: List<Int> = emptyList(),
-    val moods: Map<String, MoodFrames>,
-)
+data class Sequences(val moods: Map<String, MoodFrames>)
 
 /** Short lines for moods that do not show the current topic (art: app/src/main/assets/lines.json). */
 @Serializable

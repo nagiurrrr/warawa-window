@@ -21,8 +21,8 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
 
-      - name: Build
-        run: ./gradlew assembleRelease --stacktrace
+      - name: Test and build
+        run: ./gradlew testReleaseUnitTest assembleRelease --stacktrace
 
       - name: Rename APK
         run: cp app/build/outputs/apk/release/app-release.apk warawa-window.apk

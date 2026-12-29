@@ -141,7 +141,7 @@
 
 ## ビルドと配布
 
-- main への push で `.github/workflows/build.yml` が `./gradlew assembleRelease` を実行し、`build-<実行番号>` のリリースに `warawa-window.apk` を添付する。最新は `releases/latest/download/warawa-window.apk` で取れる。
+- main への push で `.github/workflows/build.yml` が `./gradlew testReleaseUnitTest assembleRelease` を実行し（テストが落ちたらリリースしない）、`build-<実行番号>` のリリースに `warawa-window.apk` を添付する。最新は `releases/latest/download/warawa-window.apk` で取れる。
 - GitHub Actions はコミットハッシュで、Gradle 本体は `distributionSha256Sum` で固定する。上げるときは両方の値も更新する。
 - `versionCode` は環境変数 `GITHUB_RUN_NUMBER`（なければ 1）。
 - 署名はすべてのビルドで `app/warawa.keystore`（別名 `warawa`、パスワード `android`）を使う。上書きインストールのための固定鍵で、秘密ではない。
@@ -153,3 +153,4 @@
 - drawable は名前で引く（`getIdentifier`）。そのためリソースの縮小（`isShrinkResources`）は使わない。
 - 文言はすべてわらわの口調で書く（一人称「わらわ」、相手は「そなた」、敬語は使わない）。
 - 動作確認は、CI が作った APK を実機に入れて行う。
+- 気分の優先順位・時刻の境目・話題の選び方は `app/src/test/` の `RulesTest` で守る。これらの規則を変えるときは、テストも合わせて直す。
