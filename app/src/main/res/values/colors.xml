@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Widget background, 60% opaque so that the wallpaper shows through. -->
-    <color name="sky_day_top">#995B9BD0</color>
-    <color name="sky_day_bottom">#99A9D3EA</color>
-    <color name="sky_evening_top">#996A4A8C</color>
-    <color name="sky_evening_bottom">#99D9785A</color>
-    <color name="sky_night_top">#992E2656</color>
-    <color name="sky_night_bottom">#992E2656</color>
-    <color name="bubble">#CCFFF8EE</color>
+    <!-- Widget background, 68% opaque so that the wallpaper shows through. -->
+    <color name="sky_day_top">#AD5B9BD0</color>
+    <color name="sky_day_bottom">#ADA9D3EA</color>
+    <color name="sky_evening_top">#AD6A4A8C</color>
+    <color name="sky_evening_bottom">#ADD9785A</color>
+    <color name="sky_night_top">#AD2E2656</color>
+    <color name="sky_night_bottom">#AD2E2656</color>
+    <color name="bubble">#D9FFF8EE</color>
     <color name="bubble_ink">#2E2340</color>
     <color name="next_mark">#C9353F</color>
 </resources>
