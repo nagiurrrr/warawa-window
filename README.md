@@ -1,4 +1,4 @@
-# わらわの窓
+# わらわウィンドウ
 
 神社に宿る妖狐「わらわ」がホーム画面の小窓に住む、Android のウィジェットアプリ。
 パラパラ漫画で少し動き、時間が経つかタップすると、好きなものにちなんだ話題を振ってくれる。
@@ -17,7 +17,7 @@
 
 1. スマホのブラウザで [最新のAPK](https://github.com/nagiurrrr/warawa-window/releases/latest/download/warawa-window.apk) をダウンロードする。
 2. 開いてインストールする（初回だけ、ブラウザからのインストールを許可する）。
-3. ホーム画面の長押し →「ウィジェット」→「わらわの窓」を置く。
+3. ホーム画面の長押し →「ウィジェット」→「わらわウィンドウ」を置く。
 
 main に push するたびに GitHub Actions がビルドし、[リリース](https://github.com/nagiurrrr/warawa-window/releases) に新しい APK を置く。同じ鍵で署名しているので、上書きでインストールできる。
 

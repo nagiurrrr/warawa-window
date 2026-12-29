@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- App icon and widget preview: the stage layers stacked. -->
+<!-- Widget preview in the picker: the stage layers stacked. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#2E2656" />
+            <solid android:color="@color/icon_bg" />
         </shape>
     </item>
     <item android:drawable="@drawable/warawa_bg_night" />

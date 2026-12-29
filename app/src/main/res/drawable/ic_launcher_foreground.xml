@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- わらわ inside the part of an adaptive icon that every mask shows (the middle 2/3).
+     The insets keep the 140:128 shape of the layers; her robe runs past the bottom edge. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="13.54%"
+    android:insetTop="20.37%"
+    android:insetRight="13.54%"
+    android:insetBottom="12.96%">
+    <layer-list>
+        <item android:drawable="@drawable/warawa_bg_night" />
+        <item android:drawable="@drawable/warawa_tail_0" />
+        <item android:drawable="@drawable/warawa_body" />
+        <item android:drawable="@drawable/warawa_face_futsuu_0" />
+    </layer-list>
+</inset>

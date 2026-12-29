@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-わらわの窓（warawa-window）を実装・保守するための指示書。人向けの説明は `docs/guide.md` にあり、このファイルとは独立している。仕様はこのファイルが正。
+わらわウィンドウ（warawa-window）を実装・保守するための指示書。人向けの説明は `docs/guide.md` にあり、このファイルとは独立している。仕様はこのファイルが正。
 
 ## 概要
 
@@ -36,6 +36,7 @@
   - `ui/MainActivity.kt`：アプリ画面。
 - `app/src/main/res/layout/`：`widget_wide.xml`、`widget_small.xml`、`widget_tall.xml`、共通の `widget_stage.xml`、フリッパーの1コマ `widget_frame.xml`。
 - `app/src/main/res/drawable/warawa_*.xml`：わらわの絵（生成物。手で編集しない）。
+- `app/src/main/res/mipmap-anydpi/ic_launcher.xml`：アプリのアイコン（アダプティブアイコン。背景は `icon_bg`、絵は `drawable/ic_launcher_foreground`）。
 - `app/src/main/assets/topics.json`：内蔵の話題。`lines.json`：気分ごとのセリフ。
 - `art/`：絵の元と書き出し（後述）。`art/sequences.json` はビルド時に Gradle タスク `copySequences` で assets にコピーされる。
 - `docs/`：人向けの資料と図。実装には使わない。
