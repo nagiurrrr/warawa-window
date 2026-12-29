@@ -102,6 +102,7 @@ private fun Screen() {
         while (true) { now = System.currentTimeMillis(); delay(1000) }
     }
     val scene = resolveScene(state, assets.lines, now)
+    val outlined = ButtonDefaults.outlinedButtonColors(contentColor = colorResource(R.color.bubble_ink))
     val time = DateTimeFormatter.ofPattern("M/d H:mm").withZone(ZoneId.systemDefault())
 
     LazyColumn(
@@ -118,7 +119,7 @@ private fun Screen() {
                     colors = ButtonDefaults.buttonColors(containerColor = Red, contentColor = Color.White),
                     modifier = Modifier.weight(1f),
                 ) { Text("話して", fontWeight = FontWeight.Bold) }
-                OutlinedButton(onClick = { scope.launch { Warawa.react(context) } }, modifier = Modifier.weight(1f)) {
+                OutlinedButton(onClick = { scope.launch { Warawa.react(context) } }, colors = outlined, modifier = Modifier.weight(1f)) {
                     Text("撫でる")
                 }
             }
@@ -136,7 +137,7 @@ private fun Screen() {
         items(Mood.ALL.chunked(2)) { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 pair.forEach { mood ->
-                    OutlinedButton(onClick = { scope.launch { Warawa.test(context, mood) } }, modifier = Modifier.weight(1f)) {
+                    OutlinedButton(onClick = { scope.launch { Warawa.test(context, mood) } }, colors = outlined, modifier = Modifier.weight(1f)) {
                         Text(MOOD_LABELS[mood] ?: mood, fontSize = 13.sp, maxLines = 1)
                     }
                 }
