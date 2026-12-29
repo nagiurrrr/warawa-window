@@ -108,7 +108,7 @@
 ## 話題
 
 - 内蔵の話題は `assets/topics.json`（`text` と `tags`）。
-- タグ：`ore`（鉱石）、`game`、`hobby`、`oshi`（推し活）、`manga`、`outing`、`food`、`doya`（知識を披露する話題）。
+- タグ：`ore`（鉱石）、`game`、`hobby`、`oshi`（推し活）、`anime`、`manga`、`outing`、`food`、`doya`（知識を披露する話題）。
 - 定期：`Warawa.tick` を `TickWorker` が15分ごとに、`tickAt` のアラームが前の話題の8分後に呼ぶ。アラームは端末を起こさない種類（`RTC`）で、眠っている間は待ち、次に使い始めた時に届く。
 - `tick` は、画面が点いていて、前の話題から8分以上経ち、気分が `futsuu` か `aburaage` のときだけ次の話題を出す。アラームは遅れて届くことがあるので、実際は8〜14分おき。
 - 選び方：待ち行列（Claude が考えた話題）の先頭から。空なら内蔵の話題を `builtinNext` から順に巡回し、24時間以内に出たものと現在の話題は飛ばす。
@@ -117,7 +117,7 @@
 ### Claude が考えた話題
 
 - 持ち主のサブスクリプションで動く Claude Code の定期タスクが話題を書き、ブランチ `claude/topics` の `topics.json` に置く。APK に API キーは入れない。
-- `claude/topics` は main と履歴を共有しない。`topics.json`（新しいものが先頭、最大40件）と、タスクが従う指示 `PROMPT.md` だけを置く。人物像・題材・形式を変えるときは `PROMPT.md` を直す。
+- `claude/topics` は main と履歴を共有しない。`topics.json`（新しいものが先頭、最大40件）、題材にする好きなもの `LIKES.md`（持ち主が Claude Duet で更新する）、タスクが従う指示 `PROMPT.md` を置く。題材を変えるときは `LIKES.md`、人物像・形式を変えるときは `PROMPT.md` を直す。
 - `tick` のたび、前回の取得から1時間以上経っていれば raw.githubusercontent.com から取得し、履歴にないものだけで待ち行列を作り直す。
 - 取得に失敗したら何も表示せず、待ち行列をそのまま使い、次の `tick` でまた試す。
 - リポジトリは公開なので、話題に持ち主個人のことを書かない。
