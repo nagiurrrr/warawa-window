@@ -12,7 +12,7 @@ W, H = (X1 - X0) * S, (120 + TOP) * S
 
 GROUND = "#2E2656"; STAR = "#F6E7B8"; TORII = "#B8323F"
 HAIR = "#F2B15C"; HAIR2 = "#DD9340"; SKIN = "#FCE3D5"; CREAM = "#FFF1DE"; RED = "#D33A45"
-LID = "#4A2A22"; IRIS = "#C0303A"; PUPIL = "#5A1020"; BLUSH = "#F7A7A7"; ROBE = "#FFFFFF"
+LID = "#4A2A22"; IRIS = "#C0303A"; PUPIL = "#5A1020"; BLUSH = "#F7A7A7"; ROBE = "#FFFFFF"; ROBE_SHADE = "#E6E1EE"
 MOUTH = "#8A2E2A"; TOFU = "#E9A93E"; TOFU2 = "#C9822A"; PLATE = "#FFFFFF"
 
 def rgb(h, a=1.0):
@@ -90,8 +90,10 @@ def body(c):
     rect(c, 66, 24, 68, 92, HAIR2, 30)                       # back hair
     rect(c, 73.5, 92, 53, 30, ROBE, 12)                       # white robe
     rect(c, 95.5, 82, 9, 11, SKIN)                            # neck
-    poly(c, [(87, 91), (100, 104), (113, 91), (110, 91), (100, 101), (90, 91)], RED)
-    rect(c, 99.5, 103, 1, 20, "#C8C0D0")
+    poly(c, [(86, 91), (100, 108), (114, 91)], RED)           # red under-collar
+    poly(c, [(90.5, 91), (100, 102.5), (109.5, 91)], SKIN)
+    stroke(c, [(84.5, 92), (100, 110), (115.5, 92)], ROBE_SHADE, 1.2)   # edge of the white collar
+    rect(c, 99.5, 108, 1, 15, "#C8C0D0")
 
 def ear(c, k, flick):
     def draw():
