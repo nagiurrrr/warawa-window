@@ -37,16 +37,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nagiurrrr.warawa.R
 import com.nagiurrrr.warawa.Warawa
 import com.nagiurrrr.warawa.data.AppAssets
 import com.nagiurrrr.warawa.data.Mood
@@ -64,8 +69,6 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 private val Ground = Color(0xFF2E2656)
-private val Bubble = Color(0xFFFFF8EE)
-private val Ink = Color(0xFF2E2340)
 private val Red = Color(0xFFC9353F)
 
 private val MOOD_LABELS = mapOf(
@@ -107,15 +110,7 @@ private fun Screen() {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item { Stage(scene.mood, skyAt(now), Modifier.fillMaxWidth()) }
-        item {
-            Text(
-                scene.text,
-                color = Ink,
-                fontSize = 16.sp,
-                lineHeight = 24.sp,
-                modifier = Modifier.fillMaxWidth().background(Bubble, RoundedCornerShape(16.dp)).padding(14.dp),
-            )
-        }
+        item { Bubble(scene.text, skyAt(now)) }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
@@ -167,6 +162,35 @@ private fun Screen() {
 @Composable
 private fun Heading(text: String) {
     Text(text, color = Color(0xFFFFF3E6), fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
+}
+
+/** Same look as the widget's bubble, with its tail pointing up at わらわ. */
+@Composable
+private fun Bubble(text: String, sky: Sky) {
+    val color = colorResource(sky.bubble).copy(alpha = 1f)
+    Text(
+        text,
+        color = colorResource(R.color.bubble_ink),
+        fontFamily = FontFamily(Font(R.font.zen_maru_gothic_medium)),
+        fontSize = 18.sp,
+        lineHeight = 26.sp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .drawBehind {
+                val tail = 8.dp.toPx()
+                drawPath(
+                    Path().apply {
+                        moveTo(center.x - tail, 0f)
+                        lineTo(center.x, -tail)
+                        lineTo(center.x + tail, 0f)
+                        close()
+                    },
+                    color,
+                )
+            }
+            .background(color, RoundedCornerShape(16.dp))
+            .padding(14.dp),
+    )
 }
 
 /** The same four layers as the widget, flipped with the same sequences. */
