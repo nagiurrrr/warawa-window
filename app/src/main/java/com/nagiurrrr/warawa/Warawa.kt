@@ -1,6 +1,7 @@
 package com.nagiurrrr.warawa
 
 import android.content.Context
+import android.os.PowerManager
 import com.nagiurrrr.warawa.data.AppAssets
 import com.nagiurrrr.warawa.data.Mood
 import com.nagiurrrr.warawa.data.StateStore
@@ -13,7 +14,8 @@ import com.nagiurrrr.warawa.widget.WidgetRenderer
 import com.nagiurrrr.warawa.work.Schedules
 import kotlin.random.Random
 
-private const val TOPIC_EVERY_MS = 90 * 60 * 1000L
+/** 8 minutes plus the alarm's slack (it may come up to 75% late): about every 10 minutes. */
+const val TOPIC_EVERY_MS = 8 * 60 * 1000L
 private const val FETCH_EVERY_MS = 60 * 60 * 1000L
 private const val ASK_EVERY_MS = 60 * 60 * 1000L
 private const val ASK_BELOW = 5
@@ -45,7 +47,7 @@ object Warawa {
         refresh(context)
     }
 
-    /** Called by the periodic worker: a new topic every 90 minutes, a look at the topic feed every hour. */
+    /** Called every 15 minutes, and by an alarm while the phone is awake: a new topic when due, a look at the topic feed every hour. */
     suspend fun tick(context: Context) {
         val now = System.currentTimeMillis()
         val state = StateStore.read(context)
@@ -53,11 +55,17 @@ object Warawa {
         if (now - state.fetchedAt >= FETCH_EVERY_MS) {
             fetchTopics(context)
         }
-        val busy = state.tempMood != null && now < state.tempUntil
-        if (!busy && (state.current == null || now - state.topicAt >= TOPIC_EVERY_MS)) {
-            StateStore.update(context) { showNext(context, it, now) }
+        val screenOn = context.getSystemService(PowerManager::class.java).isInteractive
+        val lines = AppAssets.get(context).lines
+        val shown = StateStore.update(context) { s ->
+            val due = s.current == null || (screenOn && now - s.topicAt >= TOPIC_EVERY_MS)
+            // Not while another mood holds the bubble: the topic would pass unread.
+            val free = resolveScene(s, lines, now).mood in setOf(Mood.FUTSUU, Mood.ABURAAGE) && now >= s.tempUntil
+            if (due && free) showNext(context, s, now) else s
         }
-        if (shouldAsk(StateStore.read(context), now)) Schedules.askForTopics(context)
+        val next = shown.topicAt + TOPIC_EVERY_MS
+        Schedules.tickAt(context, if (next > now) next else now + TOPIC_EVERY_MS)
+        if (shouldAsk(shown, now)) Schedules.askForTopics(context)
         refresh(context)
     }
 

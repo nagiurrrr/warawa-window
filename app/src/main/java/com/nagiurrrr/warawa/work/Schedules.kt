@@ -22,7 +22,7 @@ private const val FETCH_WORK = "warawa-fetch"
 private val ONLINE = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
 object Schedules {
-    /** Wakes every 15 minutes: new topic when due, time-of-day moods, fresh topics from the feed. */
+    /** Wakes every 15 minutes: time-of-day moods, fresh topics from the feed. */
     fun ensurePeriodic(context: Context) {
         val request = PeriodicWorkRequestBuilder<TickWorker>(15, TimeUnit.MINUTES).build()
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(TICK_WORK, ExistingPeriodicWorkPolicy.KEEP, request)
@@ -30,6 +30,7 @@ object Schedules {
 
     fun cancelPeriodic(context: Context) {
         WorkManager.getInstance(context).cancelUniqueWork(TICK_WORK)
+        context.getSystemService(AlarmManager::class.java).cancel(tickIntent(context))
     }
 
     fun askForTopics(context: Context) {
@@ -43,6 +44,13 @@ object Schedules {
             .setInitialDelay(7, TimeUnit.MINUTES).setConstraints(ONLINE).build()
         WorkManager.getInstance(context).enqueueUniqueWork(FETCH_WORK, ExistingWorkPolicy.REPLACE, request)
     }
+
+    /** Not a wakeup alarm: while the phone sleeps it waits, and arrives when the phone is next used. */
+    fun tickAt(context: Context, at: Long) {
+        context.getSystemService(AlarmManager::class.java).set(AlarmManager.RTC, at, tickIntent(context))
+    }
+
+    private fun tickIntent(context: Context) = WidgetRenderer.broadcast(context, WidgetActionReceiver.ACTION_TICK, 11)
 
     /** Ends a temporary mood at [at]. Inexact: a few seconds late is fine. */
     fun alarmAt(context: Context, at: Long) {

@@ -122,7 +122,7 @@ def topic_figure(path):
     d.text((40, 24), "話題が出るまで", fill=INK, font=font(34, True))
     bw, bh, y = 230, 96, 120
     # triggers
-    box(d, 40, y, bw, bh, "15分ごとに起きる", "#E8E3F4", sub="前の話題から90分たったら")
+    box(d, 40, y, bw, bh, "スマホを使っている間", "#E8E3F4", sub="約10分ごと")
     box(d, 40, y + 170, bw, bh, "吹き出しをタップ", "#FBE3E4", sub="すぐに")
     # picker
     px = 360

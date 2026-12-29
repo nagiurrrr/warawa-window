@@ -5,7 +5,7 @@ import com.nagiurrrr.warawa.data.Topic
 import com.nagiurrrr.warawa.data.WarawaState
 
 private const val DAY_MS = 24 * 60 * 60 * 1000L
-private const val HISTORY_MAX = 50
+private const val HISTORY_MAX = 100
 
 /** Chooses the next topic: ones from the feed first, then built-in ones in order, skipping any shown in the last 24 h. */
 object TopicPicker {

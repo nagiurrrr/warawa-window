@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nagiurrrr.warawa.R
+import com.nagiurrrr.warawa.TOPIC_EVERY_MS
 import com.nagiurrrr.warawa.Warawa
 import com.nagiurrrr.warawa.data.AppAssets
 import com.nagiurrrr.warawa.data.Mood
@@ -131,11 +132,11 @@ private fun Screen() {
             }
         }
         item {
-            val next = (state.topicAt + 90 * 60 * 1000L - now).coerceAtLeast(0) / 60_000
+            val next = (state.topicAt + TOPIC_EVERY_MS - now).coerceAtLeast(0) / 60_000
             Text(
                 "Claudeが考えた話題：残り${state.queue.size}件" +
                     (if (state.fetchedAt > 0) "（${time.format(Instant.ofEpochMilli(state.fetchedAt))} に取得）" else "（まだ取得しておらぬ）") +
-                    "\n次の定期の話題まで：約${next}分",
+                    "\n次の話題まで：約${next}分",
                 color = Color(0xFFD2C6E6),
                 fontSize = 13.sp,
             )
