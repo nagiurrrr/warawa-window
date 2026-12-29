@@ -161,7 +161,7 @@ private fun Screen() {
         item { Heading("話題の履歴") }
         item {
             Text(
-                if (state.history.isEmpty()) "まだ何も話しておらぬ。" else "気になる話に触れると、Claudeと新しく話せるぞ。",
+                if (state.history.isEmpty()) "まだ何も話しておらぬ。" else "気になる話に触れると、Claudeと詳しく話せるぞ。",
                 color = Color(0xFFD2C6E6),
                 fontSize = 13.sp,
             )

@@ -16,34 +16,36 @@
         android:background="@drawable/widget_bg_night"
         android:orientation="horizontal">
 
-        <include
-            android:id="@+id/stage"
-            layout="@layout/widget_stage"
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="1" />
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-        <FrameLayout
+            <include
+                android:id="@+id/stage"
+                layout="@layout/widget_stage"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <ImageView
+                android:id="@+id/chat"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="8dp"
+                android:contentDescription="@string/open_claude" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/bubble"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_marginTop="10dp"
             android:layout_marginEnd="10dp"
             android:layout_marginBottom="10dp"
-            android:layout_weight="1">
-
-            <ImageView
-                android:id="@+id/bubble"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:scaleType="centerInside" />
-
-            <!-- Over the "Claudeと話す" label drawn in the bubble image. -->
-            <ImageView
-                android:id="@+id/chat"
-                android:layout_width="116dp"
-                android:layout_height="40dp"
-                android:layout_gravity="bottom|start"
-                android:contentDescription="@string/open_claude" />
-        </FrameLayout>
+            android:layout_weight="1"
+            android:scaleType="centerInside" />
     </LinearLayout>
 </LinearLayout>

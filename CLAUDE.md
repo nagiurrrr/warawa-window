@@ -82,19 +82,20 @@
 
 - サイズ別のレイアウトを `RemoteViews(Map<SizeF, RemoteViews>)` で出し分ける。キーはランチャーが渡す実際の大きさ（`OPTION_APPWIDGET_SIZES`）。高さ 250dp 以上は `widget_tall`、それ以外で幅 250dp 以上は `widget_wide`、残りは `widget_small`。大きさが変わったら描き直す。
 - 既定サイズは 4×2（`targetCellWidth=4`、`targetCellHeight=2`）。2×2〜4×4 にリサイズできる。
-- `widget_wide`（4×2）：横並び。上下は高さの1割ずつを透明な余白にする。左にステージ（幅は半分、余白なしでウィジェットの端まで）、右に吹き出し（幅は半分、高さ全部）。
+- `widget_wide`（4×2）：横並び。上下は高さの1割ずつを透明な余白にする。左にステージ（幅は半分、余白なしでウィジェットの端まで）と、その下に「詳しく話す」、右に吹き出し（幅は半分、高さ全部）。
 - `widget_small`（2×2）：上にステージ、下に吹き出し（高さ 60dp）。
 - `widget_tall`（高さ3セル以上）：縦並び。ステージ（残りの高さ全部）、吹き出し（高さ 112dp）。
 - 吹き出しは形・文字・▼ をまとめて `BubbleImage` が画像に描き、`setImageViewBitmap` で渡す。ウィジェットの TextView は同梱の書体を読めないため。読み上げ用に `contentDescription` へ文を入れる。
 - 書体は Zen丸ゴシック Medium（`res/font/`、SIL OFL。ライセンスは `assets/licenses/`）。文字は 12〜18sp で、枠に収まる最大の大きさにする。12sp でも入らなければ末尾を `…` で省略する。
 - 吹き出しにはわらわの方を向くしっぽを付ける（`widget_wide` は左向き、ほかは上向き）。
-- 名札やボタンは置かない。タップできる印として、吹き出しの右下に小さな ▼ を、左下に「Claudeと話す」（13dp、▼ と同じ色）を出す。「Claudeと話す」は吹き出しが話題を出している間だけで、`widget_small` には場所がないので出さない。
+- 名札は置かない。タップできる印として、吹き出しの右下に小さな ▼ を出す。
+- 「詳しく話す」ボタン（124×34dp、吹き出しと同じ色と書体で `BubbleImage.button` が描く）を、`widget_wide` ではわらわの下、`widget_tall` では吹き出しの下に置く。`widget_small` には場所がないので置かない。
 - 全文と履歴はアプリ（ランチャーのアイコンから開く）で読める。
 - view id：ステージは `stage`、吹き出しは `bubble`。
 - タップ：
   - `stage`：`WidgetActionReceiver.ACTION_REACT`（照れる／ふふん）。
   - `bubble`：`ACTION_TALK`（次の話題）。
-  - `chat`（吹き出しの左下に重ねた透明な領域）：`https://claude.ai/new?q=…` を開く。Claude アプリがあればアプリで、なければブラウザで、話題を入力欄に入れた新しいチャットになる。送信は持ち主が押す。
+  - `chat`（「詳しく話す」ボタン）：`https://claude.ai/new?q=…` を開く。Claude アプリがあればアプリで、なければブラウザで、吹き出しに出ている文を入力欄に入れた新しいチャットになる。送信は持ち主が押す。
 - 気分が変わったら、その気分の `face` / `tail` の列で `widget_frame` を子に持つようにフリッパーを組み直し（`removeAllViews` → `addView`）、`setFlipInterval` を設定して `updateAppWidget` する。
 - 背景は時間帯で変わる。上から下へのグラデーションで、不透明度は 68%。`tick` の描き直しで切り替わるので、最大15分ほど遅れる。
 

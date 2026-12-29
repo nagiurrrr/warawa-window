@@ -17,10 +17,9 @@ import com.nagiurrrr.warawa.data.Sky
 object BubbleImage {
     private const val TAIL = 8f
     private const val PAD_X = 10f
-    private const val LABEL = 13f
 
-    /** Sizes are in dp and include the tail, which points left or up at わらわ. [label] goes in the bottom left corner. */
-    fun draw(context: Context, text: String, sky: Sky, width: Float, height: Float, padY: Float, tailLeft: Boolean, label: String? = null): Bitmap {
+    /** Sizes are in dp and include the tail, which points left or up at わらわ. */
+    fun draw(context: Context, text: String, sky: Sky, width: Float, height: Float, padY: Float, tailLeft: Boolean): Bitmap {
         val dp = context.resources.displayMetrics.density
         val w = (width * dp).toInt().coerceAtLeast(1)
         val h = (height * dp).toInt().coerceAtLeast(1)
@@ -45,19 +44,28 @@ object BubbleImage {
         val bottom = h - 6 * dp
         canvas.drawPath(triangle(right - 13 * dp, bottom - 10 * dp, right, bottom - 10 * dp, right - 6.5f * dp, bottom), paint)
 
-        if (label != null) {
-            val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                typeface = context.resources.getFont(R.font.zen_maru_gothic_medium)
-                color = context.getColor(R.color.next_mark)
-                textSize = LABEL * dp
-            }
-            canvas.drawText(label, left + PAD_X * dp, bottom, labelPaint)
-        }
-
-        val textHeight = h - top - 2 * padY * dp - (if (label != null) LABEL * dp else 0f)
+        val textHeight = h - top - 2 * padY * dp
         val layout = fit(context, text, (w - left - 2 * PAD_X * dp).toInt().coerceAtLeast(1), textHeight)
         canvas.translate(left + PAD_X * dp, top + padY * dp + (textHeight - layout.height) / 2)
         layout.draw(canvas)
+        return bitmap
+    }
+
+    /** A pill-shaped button in the same font and colors as the bubble. */
+    fun button(context: Context, text: String, sky: Sky): Bitmap {
+        val dp = context.resources.displayMetrics.density
+        val bitmap = Bitmap.createBitmap((124 * dp).toInt(), (34 * dp).toInt(), Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val w = bitmap.width.toFloat()
+        val h = bitmap.height.toFloat()
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        paint.color = context.getColor(sky.bubble)
+        canvas.drawRoundRect(0f, 0f, w, h, h / 2, h / 2, paint)
+        paint.color = context.getColor(R.color.bubble_ink)
+        paint.typeface = context.resources.getFont(R.font.zen_maru_gothic_medium)
+        paint.textSize = 16 * dp
+        paint.textAlign = Paint.Align.CENTER
+        canvas.drawText(text, w / 2, h / 2 - (paint.ascent() + paint.descent()) / 2, paint)
         return bitmap
     }
 

@@ -6,7 +6,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.util.SizeF
-import android.view.View
 import android.widget.RemoteViews
 import com.nagiurrrr.warawa.R
 import com.nagiurrrr.warawa.data.AppAssets
@@ -37,19 +36,16 @@ object WidgetRenderer {
         val now = System.currentTimeMillis()
         val scene = resolveScene(state, AppAssets.get(context).lines, now)
         val sky = skyAt(now)
-        // Only while the bubble shows the topic itself, not a line such as a flustered or sleepy one.
-        val topic = scene.text.takeIf { it == state.current?.text }
-        return RemoteViews(sizes.associateWith { layout(context, it, scene, sky, topic) })
+        return RemoteViews(sizes.associateWith { layout(context, it, scene, sky) })
     }
 
-    private fun layout(context: Context, size: SizeF, scene: Scene, sky: Sky, topic: String?): RemoteViews {
-        val label = topic?.let { context.getString(R.string.open_claude) }
+    private fun layout(context: Context, size: SizeF, scene: Scene, sky: Sky): RemoteViews {
         // The bubble sizes follow the margins and weights in the layout files.
         val (layoutId, bubble) = when {
             size.height >= 250 -> R.layout.widget_tall to
-                BubbleImage.draw(context, scene.text, sky, size.width - 20, 112f, padY = 12f, tailLeft = false, label = label)
+                BubbleImage.draw(context, scene.text, sky, size.width - 20, 112f, padY = 12f, tailLeft = false)
             size.width >= 250 -> R.layout.widget_wide to
-                BubbleImage.draw(context, scene.text, sky, size.width / 2 - 5, size.height * 0.8f - 20, padY = 12f, tailLeft = true, label = label)
+                BubbleImage.draw(context, scene.text, sky, size.width / 2 - 5, size.height * 0.8f - 20, padY = 12f, tailLeft = true)
             else -> R.layout.widget_small to
                 BubbleImage.draw(context, scene.text, sky, size.width - 16, 60f, padY = 6f, tailLeft = false)
         }
@@ -64,10 +60,10 @@ object WidgetRenderer {
             setContentDescription(R.id.bubble, scene.text)
             setOnClickPendingIntent(R.id.stage, broadcast(context, WidgetActionReceiver.ACTION_REACT, 1))
             setOnClickPendingIntent(R.id.bubble, broadcast(context, WidgetActionReceiver.ACTION_TALK, 2))
-            // widget_small has no room for this one.
+            // widget_small has no room for the button.
             if (layoutId != R.layout.widget_small) {
-                setViewVisibility(R.id.chat, if (topic != null) View.VISIBLE else View.GONE)
-                if (topic != null) setOnClickPendingIntent(R.id.chat, openChat(context, topic))
+                setImageViewBitmap(R.id.chat, BubbleImage.button(context, context.getString(R.string.open_claude), sky))
+                setOnClickPendingIntent(R.id.chat, openChat(context, scene.text))
             }
         }
     }
