@@ -1,0 +1,35 @@
+# わらわの窓のしくみ
+
+ホーム画面の小窓に、神社に宿る妖狐「わらわ」が住みつく。ときどき動き、時間が経つかタップすると話題を振ってくれる。
+
+![気分の一覧](img/moods.png)
+
+## わらわはどう動く？
+
+ウィジェットは自由に動く絵を出せない。そこで、絵を4枚に分けて重ね、尻尾と顔だけをパラパラ漫画のようにめくっている。めくる間隔を尻尾と顔でずらしてあるので、同じ動きの繰り返しに見えにくい。
+
+![4枚の重ね方](img/layers.png)
+
+| ふだん | 話す | 照れる（あわわ） | 照れる（ぷしゅー） | ふふん |
+| --- | --- | --- | --- | --- |
+| ![](../art/previews/futsuu.gif) | ![](../art/previews/hanasu.gif) | ![](../art/previews/tereru_awawa.gif) | ![](../art/previews/tereru_pushu.gif) | ![](../art/previews/fufun.gif) |
+
+| ドヤる | 油揚げ | うとうと | 拗ね |
+| --- | --- | --- | --- |
+| ![](../art/previews/doya.gif) | ![](../art/previews/aburaage.gif) | ![](../art/previews/utouto.gif) | ![](../art/previews/sune.gif) |
+
+## 話題はどこから来る？
+
+![話題の流れ](img/topic-flow.png)
+
+内蔵の話題は鉱石・ゲーム・ホビー・推し活などから14件。Claude の APIキーを入れておくと、わらわが新しい話題を自分で考えるようになる。
+
+## ウィジェットの置き方
+
+![ウィジェットのレイアウト](img/widget-layout.png)
+
+## 絵を描き直すには
+
+1. `art/draw.py` を直し、`python art/draw.py /tmp/warawa_gifs` で GIF を書き出して見た目を確かめる。
+2. よければ `python art/export_vd.py .` でアプリ用の絵に書き出す。
+3. この資料の図は `python art/docs_figures.py docs/img` と `python art/layout_figure.py docs/img/widget-layout.png` で作り直せる。
