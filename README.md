@@ -12,3 +12,9 @@
 | ![](art/previews/tereru_pushu.gif) | ![](art/previews/aburaage.gif) | ![](art/previews/utouto.gif) | ![](art/previews/sune.gif) |
 
 仕様は [CLAUDE.md](CLAUDE.md) を参照。
+
+## ビルド
+
+1. Android Studio でこのフォルダを開く（Gradle の同期で必要なものが落ちてくる）。
+2. Claude に話題を考えさせたいときだけ、`local.properties` に `ANTHROPIC_API_KEY=...` を書く（なければ内蔵の話題だけで動く）。
+3. 端末をつないで `app` を実行し、ホーム画面の長押し →「ウィジェット」→「わらわの窓」を置く。

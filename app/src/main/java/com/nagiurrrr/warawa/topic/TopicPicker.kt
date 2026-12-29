@@ -1,0 +1,32 @@
+package com.nagiurrrr.warawa.topic
+
+import com.nagiurrrr.warawa.data.HistoryEntry
+import com.nagiurrrr.warawa.data.Topic
+import com.nagiurrrr.warawa.data.WarawaState
+
+private const val DAY_MS = 24 * 60 * 60 * 1000L
+private const val HISTORY_MAX = 50
+
+/** Chooses the next topic: generated ones first, then built-in ones in order, skipping any shown in the last 24 h. */
+object TopicPicker {
+    fun next(state: WarawaState, builtin: List<Topic>, now: Long): Pair<Topic, WarawaState> {
+        if (state.queue.isNotEmpty()) {
+            val topic = state.queue.first()
+            return topic to state.copy(queue = state.queue.drop(1))
+        }
+        val recent = state.history.filter { now - it.at < DAY_MS }.map { it.text }.toSet()
+        val n = builtin.size
+        val start = state.builtinNext.mod(n)
+        val index = (0 until n).map { (start + it) % n }
+            .firstOrNull { builtin[it].text !in recent && builtin[it].text != state.current?.text }
+            ?: (0 until n).map { (start + it) % n }.first { builtin[it].text != state.current?.text }
+        return builtin[index] to state.copy(builtinNext = index + 1)
+    }
+
+    /** Makes [topic] current and records it in the history. */
+    fun show(state: WarawaState, topic: Topic, now: Long): WarawaState = state.copy(
+        current = topic,
+        topicAt = now,
+        history = (listOf(HistoryEntry(topic.text, topic.tags, now)) + state.history).take(HISTORY_MAX),
+    )
+}

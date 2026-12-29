@@ -1,0 +1,193 @@
+package com.nagiurrrr.warawa.ui
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nagiurrrr.warawa.Warawa
+import com.nagiurrrr.warawa.data.AppAssets
+import com.nagiurrrr.warawa.data.Mood
+import com.nagiurrrr.warawa.data.StateStore
+import com.nagiurrrr.warawa.data.WarawaState
+import com.nagiurrrr.warawa.data.resolveScene
+import com.nagiurrrr.warawa.topic.ClaudeTopics
+import com.nagiurrrr.warawa.work.Schedules
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+
+private val Sky = Color(0xFF2E2656)
+private val Bubble = Color(0xFFFFF8EE)
+private val Ink = Color(0xFF2E2340)
+private val Red = Color(0xFFC9353F)
+
+private val MOOD_LABELS = mapOf(
+    Mood.FUTSUU to "ふだん", Mood.HANASU to "話す", Mood.TERERU_AWAWA to "照れる（あわわ）",
+    Mood.TERERU_PUSHU to "照れる（ぷしゅー）", Mood.FUFUN to "ふふん", Mood.DOYA to "ドヤる",
+    Mood.ABURAAGE to "油揚げ", Mood.UTOUTO to "うとうと", Mood.UTOUTO_YODARE to "うとうと（よだれ）", Mood.SUNE to "拗ね",
+)
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        Schedules.ensurePeriodic(this)
+        setContent {
+            MaterialTheme(colorScheme = darkColorScheme(primary = Red, background = Sky, surface = Sky)) {
+                Surface(Modifier.fillMaxSize(), color = Sky) { Screen() }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Screen() {
+    val context = LocalContext.current
+    val assets = remember { AppAssets.get(context) }
+    val stateFlow = remember { StateStore.flow(context) }
+    val state by stateFlow.collectAsStateWithLifecycle(WarawaState())
+    val scope = rememberCoroutineScope()
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) { now = System.currentTimeMillis(); delay(1000) }
+    }
+    val scene = resolveScene(state, assets.lines, now)
+    val time = DateTimeFormatter.ofPattern("M/d H:mm").withZone(ZoneId.systemDefault())
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().safeDrawingPadding(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item { Stage(scene.mood, Modifier.fillMaxWidth()) }
+        item {
+            Text(
+                scene.text,
+                color = Ink,
+                fontSize = 16.sp,
+                lineHeight = 24.sp,
+                modifier = Modifier.fillMaxWidth().background(Bubble, RoundedCornerShape(16.dp)).padding(14.dp),
+            )
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = { scope.launch { Warawa.talk(context) } },
+                    colors = ButtonDefaults.buttonColors(containerColor = Red, contentColor = Color.White),
+                    modifier = Modifier.weight(1f),
+                ) { Text("話して", fontWeight = FontWeight.Bold) }
+                OutlinedButton(onClick = { scope.launch { Warawa.react(context) } }, modifier = Modifier.weight(1f)) {
+                    Text("撫でる")
+                }
+            }
+        }
+        item {
+            val next = (state.topicAt + 90 * 60 * 1000L - now).coerceAtLeast(0) / 60_000
+            Text(
+                "Claudeの話題生成：" + (if (ClaudeTopics.enabled) "使う" else "使わない（APIキーなし）") +
+                    "\n次の定期の話題まで：約${next}分",
+                color = Color(0xFFD2C6E6),
+                fontSize = 13.sp,
+            )
+        }
+        item { Heading("気分を試す（1分間）") }
+        items(Mood.ALL.chunked(2)) { pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pair.forEach { mood ->
+                    OutlinedButton(onClick = { scope.launch { Warawa.test(context, mood) } }, modifier = Modifier.weight(1f)) {
+                        Text(MOOD_LABELS[mood] ?: mood, fontSize = 13.sp, maxLines = 1)
+                    }
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+        item { Heading("話題の履歴") }
+        if (state.history.isEmpty()) item { Text("まだ何も話しておらぬ。", color = Color(0xFFD2C6E6)) }
+        items(state.history, key = { it.at.toString() + it.text.hashCode() }) { entry ->
+            Column(Modifier.fillMaxWidth().background(Color(0xFF3A3266), RoundedCornerShape(12.dp)).padding(12.dp)) {
+                Text(entry.text, color = Color(0xFFFFF3E6), fontSize = 15.sp, lineHeight = 22.sp)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    time.format(Instant.ofEpochMilli(entry.at)) + if (entry.tags.isEmpty()) "" else "  #" + entry.tags.joinToString(" #"),
+                    color = Color(0xFFD2C6E6),
+                    fontSize = 12.sp,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Heading(text: String) {
+    Text(text, color = Color(0xFFFFF3E6), fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
+}
+
+/** The same four layers as the widget, flipped with the same sequences. */
+@Composable
+private fun Stage(mood: String, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val assets = remember { AppAssets.get(context) }
+    val frames = assets.frames(mood)
+    var face by remember(mood) { mutableIntStateOf(0) }
+    var tail by remember(mood) { mutableIntStateOf(0) }
+    LaunchedEffect(mood) {
+        while (true) { delay(frames.faceIntervalMs.toLong()); face = (face + 1) % frames.face.size }
+    }
+    LaunchedEffect(mood) {
+        while (true) { delay(frames.tailIntervalMs.toLong()); tail = (tail + 1) % frames.tail.size }
+    }
+    val layers = listOf("warawa_bg", frames.tail[tail % frames.tail.size], "warawa_body", frames.face[face % frames.face.size])
+    Box(modifier.aspectRatio(140f / 128f).background(Sky, RoundedCornerShape(20.dp))) {
+        layers.forEach { name ->
+            Image(
+                painterResource(assets.drawable(name)),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+    }
+}
