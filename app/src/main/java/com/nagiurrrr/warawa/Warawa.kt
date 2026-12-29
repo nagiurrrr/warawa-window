@@ -19,7 +19,7 @@ private const val TEST_MS = 60_000L
 /** Everything that changes what わらわ shows goes through here, then the widgets are redrawn. */
 object Warawa {
 
-    /** [話して]: the next topic, and she talks. A sulking わらわ gets over it first. */
+    /** Tapping the bubble ([話して] in the app): the next topic, and she talks. A sulking わらわ gets over it first. */
     suspend fun talk(context: Context) {
         val now = System.currentTimeMillis()
         if (isSulking(context, now)) return endSulk(context, now)

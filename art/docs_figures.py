@@ -123,7 +123,7 @@ def topic_figure(path):
     bw, bh, y = 230, 96, 120
     # triggers
     box(d, 40, y, bw, bh, "15分ごとに起きる", "#E8E3F4", sub="前の話題から90分たったら")
-    box(d, 40, y + 170, bw, bh, "［話して］をタップ", "#FBE3E4", sub="すぐに")
+    box(d, 40, y + 170, bw, bh, "吹き出しをタップ", "#FBE3E4", sub="すぐに")
     # picker
     px = 360
     box(d, px, y + 85, bw, bh, "次の話題を選ぶ", "#E8E3F4")
@@ -148,7 +148,7 @@ def topic_figure(path):
     # generation note
     d.rounded_rectangle((tx, y + 330, W - 40, y + 410), 18, outline=LINE, width=3)
     d.text((tx + 20, y + 344), "Claudeに考えさせる（APIキーがある時だけ）", fill=INK, font=font(18, True))
-    d.text((tx + 20, y + 376), "6時間ごとに3件まとめて考えておく。［話して］の時に在庫がなければ1件", fill=MUTE, font=font(17))
+    d.text((tx + 20, y + 376), "6時間ごとに3件まとめて考えておく。タップの時に在庫がなければ1件", fill=MUTE, font=font(17))
     img.save(path)
 
 

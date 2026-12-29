@@ -12,7 +12,6 @@ import com.nagiurrrr.warawa.data.AppAssets
 import com.nagiurrrr.warawa.data.Scene
 import com.nagiurrrr.warawa.data.WarawaState
 import com.nagiurrrr.warawa.data.resolveScene
-import com.nagiurrrr.warawa.ui.MainActivity
 
 /** Builds the widget's RemoteViews: one layout per size, flippers filled with the current mood's frames. */
 object WidgetRenderer {
@@ -45,8 +44,7 @@ object WidgetRenderer {
             fill(context, this, R.id.tail_flipper, frames.tail, frames.tailIntervalMs)
             setTextViewText(R.id.bubble, scene.text)
             setOnClickPendingIntent(R.id.stage, broadcast(context, WidgetActionReceiver.ACTION_REACT, 1))
-            setOnClickPendingIntent(R.id.talk, broadcast(context, WidgetActionReceiver.ACTION_TALK, 2))
-            setOnClickPendingIntent(R.id.bubble, openApp(context))
+            setOnClickPendingIntent(R.id.bubble, broadcast(context, WidgetActionReceiver.ACTION_TALK, 2))
         }
     }
 
@@ -65,13 +63,6 @@ object WidgetRenderer {
         context,
         requestCode,
         Intent(context, WidgetActionReceiver::class.java).setAction(action),
-        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-    )
-
-    private fun openApp(context: Context): PendingIntent = PendingIntent.getActivity(
-        context,
-        3,
-        Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 }

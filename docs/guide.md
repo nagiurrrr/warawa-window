@@ -28,6 +28,8 @@
 
 ![ウィジェットのレイアウト](img/widget-layout.png)
 
+わらわに触れると照れ、吹き出しに触れると次の話をする。これまでの話は、アプリのアイコンから開いて読める。
+
 ## 絵を描き直すには
 
 1. `art/draw.py` を直し、`python art/draw.py /tmp/warawa_gifs` で GIF を書き出して見た目を確かめる。

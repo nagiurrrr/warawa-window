@@ -3,6 +3,5 @@
     <color name="sky">#2E2656</color>
     <color name="bubble">#FFF8EE</color>
     <color name="bubble_ink">#2E2340</color>
-    <color name="button">#C9353F</color>
-    <color name="name_tag">#FFF3E6</color>
+    <color name="next_mark">#C9353F</color>
 </resources>
