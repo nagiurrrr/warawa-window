@@ -30,6 +30,7 @@
   - `topic/TopicPicker.kt`：次の話題の選択と履歴への記録。
   - `topic/TopicFeed.kt`：Claude が考えた話題の取得。
   - `topic/TopicRequest.kt`：定期タスクを呼び起こして話題を頼む。
+  - `topic/ClaudeChat.kt`：話題を入れた Claude の新しいチャットを開く Intent。
   - `widget/WidgetRenderer.kt`：サイズ別 RemoteViews の組み立て。
   - `widget/BubbleImage.kt`：吹き出しの画像を描く。
   - `widget/WarawaWidgetProvider.kt`、`widget/WidgetActionReceiver.kt`：ウィジェットの更新とタップの受け口。
@@ -87,12 +88,13 @@
 - 吹き出しは形・文字・▼ をまとめて `BubbleImage` が画像に描き、`setImageViewBitmap` で渡す。ウィジェットの TextView は同梱の書体を読めないため。読み上げ用に `contentDescription` へ文を入れる。
 - 書体は Zen丸ゴシック Medium（`res/font/`、SIL OFL。ライセンスは `assets/licenses/`）。文字は 12〜18sp で、枠に収まる最大の大きさにする。12sp でも入らなければ末尾を `…` で省略する。
 - 吹き出しにはわらわの方を向くしっぽを付ける（`widget_wide` は左向き、ほかは上向き）。
-- 名札やボタンは置かない。タップできる印として、吹き出しの右下に小さな ▼ を出す。
+- 名札やボタンは置かない。タップできる印として、吹き出しの右下に小さな ▼ を、左下に「Claudeと話す」（13dp、▼ と同じ色）を出す。「Claudeと話す」は吹き出しが話題を出している間だけで、`widget_small` には場所がないので出さない。
 - 全文と履歴はアプリ（ランチャーのアイコンから開く）で読める。
 - view id：ステージは `stage`、吹き出しは `bubble`。
 - タップ：
   - `stage`：`WidgetActionReceiver.ACTION_REACT`（照れる／ふふん）。
   - `bubble`：`ACTION_TALK`（次の話題）。
+  - `chat`（吹き出しの左下に重ねた透明な領域）：`https://claude.ai/new?q=…` を開く。Claude アプリがあればアプリで、なければブラウザで、話題を入力欄に入れた新しいチャットになる。送信は持ち主が押す。
 - 気分が変わったら、その気分の `face` / `tail` の列で `widget_frame` を子に持つようにフリッパーを組み直し（`removeAllViews` → `addView`）、`setFlipInterval` を設定して `updateAppWidget` する。
 - 背景は時間帯で変わる。上から下へのグラデーションで、不透明度は 68%。`tick` の描き直しで切り替わるので、最大15分ほど遅れる。
 
@@ -132,7 +134,7 @@
 - 状態：Claude が考えた話題の残り件数と取得した日時、次の話題までの分数。
 - 話題が尽きそうな時：定期タスクの URL とトークンを1つの欄に続けて貼って保存する。保存後は、最後に頼んだ結果と [トークンを消す] だけを出す。
 - 気分を試すボタン：押すとその気分が1分間、ウィジェットとプレビューの両方に出る。
-- 話題の履歴：新しい順、日時とタグつき。
+- 話題の履歴：新しい順、日時とタグつき。触れると、その話題で Claude の新しいチャットを開く。
 
 ## ビルドと配布
 

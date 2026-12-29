@@ -4,4 +4,5 @@
     <string name="widget_name">わらわウィンドウ</string>
     <string name="widget_description">わらわが小窓から話題を振る</string>
     <string name="stage_description">わらわ</string>
+    <string name="open_claude">Claudeと話す</string>
 </resources>

@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,6 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -49,6 +51,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -68,6 +71,7 @@ import com.nagiurrrr.warawa.data.WarawaState
 import com.nagiurrrr.warawa.data.resolveScene
 import com.nagiurrrr.warawa.data.skyAt
 import com.nagiurrrr.warawa.topic.TopicRequest
+import com.nagiurrrr.warawa.topic.claudeChatIntent
 import com.nagiurrrr.warawa.work.Schedules
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -155,9 +159,19 @@ private fun Screen() {
         item { Heading("話題が尽きそうな時") }
         item { AskSettings(state, time, outlined) }
         item { Heading("話題の履歴") }
-        if (state.history.isEmpty()) item { Text("まだ何も話しておらぬ。", color = Color(0xFFD2C6E6)) }
+        item {
+            Text(
+                if (state.history.isEmpty()) "まだ何も話しておらぬ。" else "気になる話に触れると、Claudeと新しく話せるぞ。",
+                color = Color(0xFFD2C6E6),
+                fontSize = 13.sp,
+            )
+        }
         items(state.history, key = { it.at.toString() + it.text.hashCode() }) { entry ->
-            Column(Modifier.fillMaxWidth().background(Color(0xFF3A3266), RoundedCornerShape(12.dp)).padding(12.dp)) {
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFF3A3266))
+                    .clickable(onClickLabel = stringResource(R.string.open_claude)) { context.startActivity(claudeChatIntent(entry.text)) }
+                    .padding(12.dp),
+            ) {
                 Text(entry.text, color = Color(0xFFFFF3E6), fontSize = 15.sp, lineHeight = 22.sp)
                 Spacer(Modifier.height(4.dp))
                 Text(
