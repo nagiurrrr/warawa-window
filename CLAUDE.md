@@ -41,7 +41,7 @@
 - `app/src/main/res/mipmap-anydpi/ic_launcher.xml`：アプリのアイコン（アダプティブアイコン。背景は `icon_bg`、絵は `drawable/ic_launcher_foreground`）。
 - `app/src/main/assets/topics.json`：内蔵の話題。`lines.json`：気分ごとのセリフ。
 - `art/`：絵の元と書き出し（後述）。`art/sequences.json` はビルド時に Gradle タスク `copySequences` で assets にコピーされる。
-- `docs/`：人向けの資料と図。実装には使わない。図は `art/layout_figure.py` と `art/docs_figures.py` で描く PNG にする（共通のスキル `docs-with-diagrams` の「PNG を使わない」の例外）。
+- `docs/`：人向けの資料と図。実装には使わない。図は `art/promo_figures.py`（紹介用）、`art/layout_figure.py`、`art/docs_figures.py` で描く PNG にする（共通のスキル `docs-with-diagrams` の「PNG を使わない」の例外）。
 
 ## 絵
 
