@@ -14,8 +14,8 @@
         android:drawable="@drawable/bubble_tail_up"
         android:gravity="top|center_horizontal" />
     <item
-        android:width="10dp"
-        android:height="8dp"
+        android:width="13dp"
+        android:height="10dp"
         android:bottom="6dp"
         android:drawable="@drawable/ic_next"
         android:end="10dp"

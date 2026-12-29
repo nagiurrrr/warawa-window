@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="10dp" android:height="8dp"
-    android:viewportWidth="10" android:viewportHeight="8">
+    android:width="13dp" android:height="10dp"
+    android:viewportWidth="13" android:viewportHeight="10">
     <path android:fillColor="@color/next_mark"
-        android:pathData="M0 0h10l-5 8z" />
+        android:pathData="M0 0h13l-6.5 10z" />
 </vector>
