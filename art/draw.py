@@ -10,7 +10,7 @@ X0, X1 = 30, 170          # crop of the 200-wide scene
 TOP = 8
 W, H = (X1 - X0) * S, (120 + TOP) * S
 
-GROUND = "#2E2656"; STAR = "#F6E7B8"; TORII = "#B8323F"; TORII_TOP = "#3A1E2A"
+GROUND = "#2E2656"; STAR = "#F6E7B8"; TORII = "#B8323F"
 HAIR = "#F2B15C"; HAIR2 = "#DD9340"; SKIN = "#FCE3D5"; CREAM = "#FFF1DE"; RED = "#D33A45"
 LID = "#4A2A22"; IRIS = "#C0303A"; PUPIL = "#5A1020"; BLUSH = "#F7A7A7"; ROBE = "#FFFFFF"
 MOUTH = "#8A2E2A"; TOFU = "#E9A93E"; TOFU2 = "#C9822A"; PLATE = "#FFFFFF"
@@ -75,12 +75,10 @@ def background(c):
     for x, y in [(22, 14), (48, 6), (175, 34), (186, 18), (40, 44), (60, 26), (160, 48)]:
         oval(c, x, y, 2.5, 2.5, STAR)
     oval(c, 140, 2, 20, 20, STAR); oval(c, 146, -1, 18, 18, GROUND)   # crescent
-    # torii: two posts, the tie beam (nuki) through them, and the top lintel (kasagi) curving up at both ends
-    rect(c, 44, 64, 6, 66, TORII); rect(c, 150, 64, 6, 66, TORII)
-    rect(c, 36, 79, 128, 3.5, TORII)
-    rect(c, 40, 66.5, 120, 3, TORII)
-    path(c, "M34 55Q100 66 166 55L166 59Q100 69.5 34 59Z", TORII)
-    path(c, "M34 54Q100 65 166 54L166 56Q100 67 34 56Z", TORII_TOP)
+    # torii: two posts, one tie beam, and the top lintel curving up a little at both ends
+    rect(c, 46, 62, 6, 68, TORII); rect(c, 148, 62, 6, 68, TORII)
+    rect(c, 40, 76, 120, 4, TORII)
+    path(c, "M36 58Q100 64 164 58L164 63Q100 69 36 63Z", TORII)
 
 def tail(c, deg):
     def draw():
