@@ -6,11 +6,12 @@
     android:contentDescription="@string/stage_description">
 
     <ImageView
+        android:id="@+id/scenery"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:importantForAccessibility="no"
         android:scaleType="fitCenter"
-        android:src="@drawable/warawa_bg" />
+        android:src="@drawable/warawa_bg_night" />
 
     <ViewFlipper
         android:id="@+id/tail_flipper"

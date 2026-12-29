@@ -1,5 +1,6 @@
 package com.nagiurrrr.warawa.data
 
+import com.nagiurrrr.warawa.R
 import java.time.Instant
 import java.time.ZoneId
 
@@ -22,6 +23,20 @@ object Mood {
     const val AFTER_MS = 10_000L
     const val REACT_MS = 8_000L
     const val SUNE_AFTER_MS = 24 * 60 * 60 * 1000L
+}
+
+/** The sky behind わらわ: her scenery layer, the widget background and its two gradient colors. */
+enum class Sky(val scenery: Int, val background: Int, val top: Int, val bottom: Int) {
+    DAY(R.drawable.warawa_bg_day, R.drawable.widget_bg_day, R.color.sky_day_top, R.color.sky_day_bottom),
+    EVENING(R.drawable.warawa_bg_evening, R.drawable.widget_bg_evening, R.color.sky_evening_top, R.color.sky_evening_bottom),
+    NIGHT(R.drawable.warawa_bg_night, R.drawable.widget_bg_night, R.color.sky_night_top, R.color.sky_night_bottom),
+}
+
+/** Day 6:00-16:00, evening 16:00-19:00, night otherwise. */
+fun skyAt(now: Long, zone: ZoneId = ZoneId.systemDefault()): Sky = when (Instant.ofEpochMilli(now).atZone(zone).hour) {
+    in 6 until 16 -> Sky.DAY
+    in 16 until 19 -> Sky.EVENING
+    else -> Sky.NIGHT
 }
 
 /** What the widget shows right now. */

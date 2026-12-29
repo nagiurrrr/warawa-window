@@ -10,8 +10,10 @@ import android.widget.RemoteViews
 import com.nagiurrrr.warawa.R
 import com.nagiurrrr.warawa.data.AppAssets
 import com.nagiurrrr.warawa.data.Scene
+import com.nagiurrrr.warawa.data.Sky
 import com.nagiurrrr.warawa.data.WarawaState
 import com.nagiurrrr.warawa.data.resolveScene
+import com.nagiurrrr.warawa.data.skyAt
 
 /** Builds the widget's RemoteViews: one layout per size, flippers filled with the current mood's frames. */
 object WidgetRenderer {
@@ -25,23 +27,27 @@ object WidgetRenderer {
 
     fun build(context: Context, state: WarawaState): RemoteViews {
         val assets = AppAssets.get(context)
-        val scene = resolveScene(state, assets.lines, System.currentTimeMillis())
+        val now = System.currentTimeMillis()
+        val scene = resolveScene(state, assets.lines, now)
+        val sky = skyAt(now)
         return RemoteViews(
             mapOf(
-                SizeF(110f, 110f) to layout(context, R.layout.widget_small, scene),
-                SizeF(250f, 110f) to layout(context, R.layout.widget_wide, scene),
-                SizeF(110f, 250f) to layout(context, R.layout.widget_tall, scene),
-                SizeF(250f, 250f) to layout(context, R.layout.widget_tall, scene),
+                SizeF(110f, 110f) to layout(context, R.layout.widget_small, scene, sky),
+                SizeF(250f, 110f) to layout(context, R.layout.widget_wide, scene, sky),
+                SizeF(110f, 250f) to layout(context, R.layout.widget_tall, scene, sky),
+                SizeF(250f, 250f) to layout(context, R.layout.widget_tall, scene, sky),
             ),
         )
     }
 
-    private fun layout(context: Context, layoutId: Int, scene: Scene): RemoteViews {
+    private fun layout(context: Context, layoutId: Int, scene: Scene, sky: Sky): RemoteViews {
         val assets = AppAssets.get(context)
         val frames = assets.frames(scene.mood)
         return RemoteViews(context.packageName, layoutId).apply {
             fill(context, this, R.id.face_flipper, frames.face, frames.faceIntervalMs)
             fill(context, this, R.id.tail_flipper, frames.tail, frames.tailIntervalMs)
+            setInt(android.R.id.background, "setBackgroundResource", sky.background)
+            setImageViewResource(R.id.scenery, sky.scenery)
             setTextViewText(R.id.bubble, scene.text)
             setOnClickPendingIntent(R.id.stage, broadcast(context, WidgetActionReceiver.ACTION_REACT, 1))
             setOnClickPendingIntent(R.id.bubble, broadcast(context, WidgetActionReceiver.ACTION_TALK, 2))

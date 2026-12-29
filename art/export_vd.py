@@ -3,7 +3,7 @@
 A recording context stands in for cairo: it keeps the transform, turns every
 fill and stroke into one absolute path, and writes them as <path> elements.
 Output (argv[1] = repo root):
-  app/src/main/res/drawable/warawa_bg.xml, warawa_body.xml,
+  app/src/main/res/drawable/warawa_bg_<sky>.xml, warawa_body.xml,
   warawa_tail_<n>.xml, warawa_face_<mood>_<n>.xml
   art/sequences.json
   art/svg/*.svg (same paths, for previews)
@@ -142,7 +142,7 @@ def main(root):
     def write(name, paths):
         open(os.path.join(dr, name + ".xml"), "w").write(vd(paths))
     bg = record(draw.background); body = record(draw.body)
-    write("warawa_bg", bg[1:])   # without the sky: the widget background is translucent
+    for sky in draw.GROUND: write("warawa_bg_" + sky, record(lambda c: draw.background(c, sky))[1:])   # without the sky: the widget background is translucent
     write("warawa_body", body)
     tails = {}; seqs = {}
     for mood, (faces, tail_angles) in CHOSEN.items():
@@ -159,7 +159,7 @@ def main(root):
                 open(os.path.join(sv, uniq[key] + ".svg"), "w").write(svg([bg, record(lambda c: draw.tail(c, tail_angles[0])), body, paths]))
             face_names.append(uniq[key])
         seqs[mood] = {"face": face_names, "faceIntervalMs": 500, "tail": tail_names, "tailIntervalMs": 1500}
-    json.dump({"layers": ["warawa_bg", "tail", "warawa_body", "face"], "viewport": [VIEW_W, VIEW_H], "moods": seqs},
+    json.dump({"layers": ["warawa_bg_<sky>", "tail", "warawa_body", "face"], "viewport": [VIEW_W, VIEW_H], "moods": seqs},
               open(os.path.join(root, "art/sequences.json"), "w"), ensure_ascii=False, indent=2)
     print(len(os.listdir(dr)), "drawables")
 

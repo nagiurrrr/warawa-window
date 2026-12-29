@@ -24,7 +24,7 @@
 - `app/src/main/java/com/nagiurrrr/warawa/`
   - `Warawa.kt`：状態を変える操作の入口（`talk` / `react` / `tick` / `onMoodEnd` / `test`）。最後に必ず `refresh` でウィジェットを描き直す。
   - `data/Models.kt`：`Topic`、`HistoryEntry`、`MoodFrames`、`Sequences`、`Lines`、`WarawaState`。
-  - `data/Mood.kt`：気分名の定数と、状態と時刻から表示を決める `resolveScene`。
+  - `data/Mood.kt`：気分名の定数と、状態と時刻から表示を決める `resolveScene`、時刻から空を決める `skyAt`。
   - `data/AppAssets.kt`：assets の読み込みと、drawable 名から resource id への変換。
   - `data/StateStore.kt`：DataStore への読み書き。
   - `topic/TopicPicker.kt`：次の話題の選択と履歴への記録。
@@ -42,7 +42,7 @@
 ## 絵
 
 - わらわは4層を同じ大きさで重ねて描く。下から順に：
-  1. `warawa_bg`（ImageView、固定。星・月・鳥居。夜空の色は塗らず、ウィジェットの半透明の背景を透かす）
+  1. `warawa_bg_<空>`（ImageView `scenery`、時間帯で差し替え。鳥居と、太陽・雲／夕日・雲／月・星。空の色は塗らず、ウィジェットの半透明の背景を透かす）
   2. 尻尾（ViewFlipper `tail_flipper`、`tailIntervalMs` ごとにめくる）
   3. `warawa_body`（ImageView、固定。後ろ髪・装束）
   4. 顔（ViewFlipper `face_flipper`、`faceIntervalMs` ごとにめくる。耳・前髪・表情・小物を含む）
@@ -89,7 +89,15 @@
   - `stage`：`WidgetActionReceiver.ACTION_REACT`（照れる／ふふん）。
   - `bubble`：`ACTION_TALK`（次の話題）。
 - 気分が変わったら、その気分の `face` / `tail` の列で `widget_frame` を子に持つようにフリッパーを組み直し（`removeAllViews` → `addView`）、`setFlipInterval` を設定して `updateAppWidget` する。
-- 色：背景 `#2E2656`（不透明度 50%）、吹き出し `#FFF8EE`（不透明度 72%、文字 `#2E2340`）、▼ `#C9353F`。ダークモードでも同じ。
+- 背景は時間帯で変わる。上から下へのグラデーションで、不透明度は 60%。`tick` の描き直しで切り替わるので、最大15分ほど遅れる。
+
+  | 空 | 時間 | 上 → 下 |
+  | --- | --- | --- |
+  | `day` | 6:00〜16:00 | `#5B9BD0` → `#A9D3EA` |
+  | `evening` | 16:00〜19:00 | `#6A4A8C` → `#D9785A` |
+  | `night` | 19:00〜6:00 | `#2E2656` |
+
+- 色：吹き出し `#FFF8EE`（不透明度 80%、文字 `#2E2340`）、▼ `#C9353F`。ダークモードでも同じ。
 - 画面が消えている間はフリッパーが止まる。これは仕様どおり。
 
 ## 話題

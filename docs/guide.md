@@ -18,6 +18,8 @@
 | --- | --- | --- | --- |
 | ![](../art/previews/doya.gif) | ![](../art/previews/aburaage.gif) | ![](../art/previews/utouto.gif) | ![](../art/previews/sune.gif) |
 
+背景の空も時刻で変わる。6時からは日中、16時からは夕方、19時からは夜になる。
+
 ## 話題はどこから来る？
 
 ![話題の流れ](img/topic-flow.png)

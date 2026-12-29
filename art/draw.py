@@ -10,7 +10,8 @@ X0, X1 = 30, 170          # crop of the 200-wide scene
 TOP = 8
 W, H = (X1 - X0) * S, (120 + TOP) * S
 
-GROUND = "#2E2656"; STAR = "#F6E7B8"; TORII = "#B8323F"
+GROUND = {"day": "#7DB4DC", "evening": "#A85F7C", "night": "#2E2656"}   # behind the previews only: the app paints its own sky
+SUN = "#FFE08A"; SUNSET = "#FFC46B"; CLOUD_PINK = "#FFD3C2"; STAR = "#F6E7B8"; TORII = "#B8323F"
 HAIR = "#F2B15C"; HAIR2 = "#DD9340"; SKIN = "#FCE3D5"; CREAM = "#FFF1DE"; RED = "#D33A45"
 LID = "#4A2A22"; IRIS = "#C0303A"; PUPIL = "#5A1020"; BLUSH = "#F7A7A7"; ROBE = "#FFFFFF"; ROBE_SHADE = "#E6E1EE"
 MOUTH = "#8A2E2A"; TOFU = "#E9A93E"; TOFU2 = "#C9822A"; PLATE = "#FFFFFF"
@@ -77,12 +78,27 @@ def crescent(c, x, y, r, x2, y2, r2, color):
     c.arc_negative(x2, y2, r2, t + math.pi + b, t + math.pi - b)
     c.close_path(); fill(c, color)
 
-def background(c):
-    c.set_source_rgba(*rgb(GROUND)); c.paint()
-    for x, y in [(70, -4), (128, -6)]: oval(c, x, y, 2.5, 2.5, STAR)
-    for x, y in [(22, 14), (48, 6), (175, 34), (186, 18), (40, 44), (60, 26), (160, 48)]:
-        oval(c, x, y, 2.5, 2.5, STAR)
-    crescent(c, 150, 12, 10, 155, 8, 9, STAR)
+def cloud(c, x, y, s, color, a=1.0):
+    """A cloud with a flat bottom, (x, y) = bottom left, 24 * s wide."""
+    c.move_to(x + 4 * s, y)
+    c.arc(x + 4 * s, y - 4 * s, 4 * s, math.pi / 2, 1.4 * math.pi)
+    c.arc(x + 11 * s, y - 7 * s, 6 * s, 1.1 * math.pi, 1.85 * math.pi)
+    c.arc(x + 19 * s, y - 5 * s, 5 * s, 1.4 * math.pi, 2.5 * math.pi)
+    c.close_path(); fill(c, color, a)
+
+def background(c, sky="night"):
+    c.set_source_rgba(*rgb(GROUND[sky])); c.paint()
+    if sky == "night":
+        for x, y in [(70, -4), (128, -6), (22, 14), (48, 6), (175, 34), (186, 18), (40, 44), (60, 26), (160, 48)]:
+            oval(c, x, y, 2.5, 2.5, STAR)
+        crescent(c, 150, 12, 10, 155, 8, 9, STAR)
+    elif sky == "day":
+        oval(c, 140, 2, 20, 20, SUN)
+        cloud(c, 36, 20, 1, "#FFFFFF", 0.9); cloud(c, 146, 50, 0.8, "#FFFFFF", 0.9); cloud(c, 34, 48, 0.6, "#FFFFFF", 0.7)
+    else:
+        oval(c, 137, 26, 26, 26, SUNSET)
+        cloud(c, 34, 24, 1, CLOUD_PINK, 0.8); cloud(c, 148, 52, 0.8, CLOUD_PINK, 0.9); cloud(c, 38, 50, 0.6, CLOUD_PINK, 0.6)
+        oval(c, 128, -4, 2.5, 2.5, STAR)
     # torii: two posts, one tie beam, and the top lintel curving up a little at both ends
     rect(c, 46, 62, 6, 68, TORII); rect(c, 148, 62, 6, 68, TORII)
     rect(c, 40, 76, 120, 4, TORII)

@@ -37,9 +37,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -48,9 +50,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nagiurrrr.warawa.Warawa
 import com.nagiurrrr.warawa.data.AppAssets
 import com.nagiurrrr.warawa.data.Mood
+import com.nagiurrrr.warawa.data.Sky
 import com.nagiurrrr.warawa.data.StateStore
 import com.nagiurrrr.warawa.data.WarawaState
 import com.nagiurrrr.warawa.data.resolveScene
+import com.nagiurrrr.warawa.data.skyAt
 import com.nagiurrrr.warawa.topic.ClaudeTopics
 import com.nagiurrrr.warawa.work.Schedules
 import kotlinx.coroutines.delay
@@ -59,7 +63,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-private val Sky = Color(0xFF2E2656)
+private val Ground = Color(0xFF2E2656)
 private val Bubble = Color(0xFFFFF8EE)
 private val Ink = Color(0xFF2E2340)
 private val Red = Color(0xFFC9353F)
@@ -76,8 +80,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         Schedules.ensurePeriodic(this)
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme(primary = Red, background = Sky, surface = Sky)) {
-                Surface(Modifier.fillMaxSize(), color = Sky) { Screen() }
+            MaterialTheme(colorScheme = darkColorScheme(primary = Red, background = Ground, surface = Ground)) {
+                Surface(Modifier.fillMaxSize(), color = Ground) { Screen() }
             }
         }
     }
@@ -102,7 +106,7 @@ private fun Screen() {
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { Stage(scene.mood, Modifier.fillMaxWidth()) }
+        item { Stage(scene.mood, skyAt(now), Modifier.fillMaxWidth()) }
         item {
             Text(
                 scene.text,
@@ -167,7 +171,7 @@ private fun Heading(text: String) {
 
 /** The same four layers as the widget, flipped with the same sequences. */
 @Composable
-private fun Stage(mood: String, modifier: Modifier = Modifier) {
+private fun Stage(mood: String, sky: Sky, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val assets = remember { AppAssets.get(context) }
     val frames = assets.frames(mood)
@@ -179,11 +183,13 @@ private fun Stage(mood: String, modifier: Modifier = Modifier) {
     LaunchedEffect(mood) {
         while (true) { delay(frames.tailIntervalMs.toLong()); tail = (tail + 1) % frames.tail.size }
     }
-    val layers = listOf("warawa_bg", frames.tail[tail % frames.tail.size], "warawa_body", frames.face[face % frames.face.size])
-    Box(modifier.aspectRatio(140f / 128f).background(Sky, RoundedCornerShape(20.dp))) {
-        layers.forEach { name ->
+    val layers = listOf(sky.scenery) +
+        listOf(frames.tail[tail % frames.tail.size], "warawa_body", frames.face[face % frames.face.size]).map(assets::drawable)
+    val colors = listOf(sky.top, sky.bottom).map { colorResource(it).copy(alpha = 1f) }
+    Box(modifier.aspectRatio(140f / 128f).background(Brush.verticalGradient(colors), RoundedCornerShape(20.dp))) {
+        layers.forEach { id ->
             Image(
-                painterResource(assets.drawable(name)),
+                painterResource(id),
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxSize(),
