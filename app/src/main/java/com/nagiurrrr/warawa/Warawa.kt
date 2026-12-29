@@ -8,12 +8,15 @@ import com.nagiurrrr.warawa.data.WarawaState
 import com.nagiurrrr.warawa.data.resolveScene
 import com.nagiurrrr.warawa.topic.TopicFeed
 import com.nagiurrrr.warawa.topic.TopicPicker
+import com.nagiurrrr.warawa.topic.TopicRequest
 import com.nagiurrrr.warawa.widget.WidgetRenderer
 import com.nagiurrrr.warawa.work.Schedules
 import kotlin.random.Random
 
 private const val TOPIC_EVERY_MS = 90 * 60 * 1000L
 private const val FETCH_EVERY_MS = 60 * 60 * 1000L
+private const val ASK_EVERY_MS = 60 * 60 * 1000L
+private const val ASK_BELOW = 5
 private const val TEST_MS = 60_000L
 
 /** Everything that changes what わらわ shows goes through here, then the widgets are redrawn. */
@@ -23,7 +26,8 @@ object Warawa {
     suspend fun talk(context: Context) {
         val now = System.currentTimeMillis()
         if (isSulking(context, now)) return endSulk(context, now)
-        StateStore.update(context) { s -> showNext(context, s, now).copy(lastInteraction = now) }
+        val state = StateStore.update(context) { s -> showNext(context, s, now).copy(lastInteraction = now) }
+        if (shouldAsk(state, now)) Schedules.askForTopics(context)
         refresh(context)
     }
 
@@ -47,16 +51,36 @@ object Warawa {
         val state = StateStore.read(context)
         if (state.lastInteraction == 0L) StateStore.update(context) { it.copy(lastInteraction = now) }
         if (now - state.fetchedAt >= FETCH_EVERY_MS) {
-            TopicFeed.fetch()?.let { feed ->
-                StateStore.update(context) { TopicPicker.refill(it, feed).copy(fetchedAt = now) }
-            }
+            fetchTopics(context)
         }
         val busy = state.tempMood != null && now < state.tempUntil
         if (!busy && (state.current == null || now - state.topicAt >= TOPIC_EVERY_MS)) {
             StateStore.update(context) { showNext(context, it, now) }
         }
+        if (shouldAsk(StateStore.read(context), now)) Schedules.askForTopics(context)
         refresh(context)
     }
+
+    /** Rebuilds the queue from the topic feed; keeps it as it is when the feed cannot be read. */
+    suspend fun fetchTopics(context: Context) {
+        val feed = TopicFeed.fetch() ?: return
+        StateStore.update(context) { TopicPicker.refill(it, feed).copy(fetchedAt = System.currentTimeMillis()) }
+    }
+
+    /** Running low: look at the feed first, and ask Claude for more only if that was not enough. */
+    suspend fun askForTopics(context: Context) {
+        fetchTopics(context)
+        val now = System.currentTimeMillis()
+        val state = StateStore.read(context)
+        if (!shouldAsk(state, now)) return
+        StateStore.update(context) { it.copy(askedAt = now, askStatus = 0) }
+        val status = TopicRequest.send(state.askTask!!, state.askToken!!)
+        StateStore.update(context) { it.copy(askStatus = status) }
+        if (status == 200) Schedules.fetchLater(context)
+    }
+
+    private fun shouldAsk(s: WarawaState, now: Long): Boolean =
+        s.askTask != null && s.askToken != null && s.queue.size < ASK_BELOW && now - s.askedAt >= ASK_EVERY_MS
 
     /** Called when a temporary mood ends: chain into doya / aburaage if a topic asked for it. */
     suspend fun onMoodEnd(context: Context) {

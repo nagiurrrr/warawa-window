@@ -24,7 +24,7 @@
 
 ![話題の流れ](img/topic-flow.png)
 
-内蔵の話題は鉱石・ゲーム・ホビー・推し活などから14件。これとは別に、Claude が考えた話題を GitHub の [claude/topics ブランチ](https://github.com/nagiurrrr/warawa-window/tree/claude/topics) に置いていて、アプリは1時間ごとに見に行き、そちらを先に話す。
+内蔵の話題は鉱石・ゲーム・ホビー・推し活などから14件。これとは別に、Claude が考えた話題を GitHub の [claude/topics ブランチ](https://github.com/nagiurrrr/warawa-window/tree/claude/topics) に置いていて、アプリは1時間ごとに見に行き、そちらを先に話す。アプリ画面で定期タスクの URL とトークンを貼っておくと、残りが5件を切った時に、アプリから Claude に続きを頼む。
 
 ## ウィジェットの置き方
 

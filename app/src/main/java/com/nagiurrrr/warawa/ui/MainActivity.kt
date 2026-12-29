@@ -21,10 +21,13 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
@@ -33,6 +36,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -48,6 +52,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -60,6 +66,7 @@ import com.nagiurrrr.warawa.data.StateStore
 import com.nagiurrrr.warawa.data.WarawaState
 import com.nagiurrrr.warawa.data.resolveScene
 import com.nagiurrrr.warawa.data.skyAt
+import com.nagiurrrr.warawa.topic.TopicRequest
 import com.nagiurrrr.warawa.work.Schedules
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -144,6 +151,8 @@ private fun Screen() {
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
+        item { Heading("話題が尽きそうな時") }
+        item { AskSettings(state, time, outlined) }
         item { Heading("話題の履歴") }
         if (state.history.isEmpty()) item { Text("まだ何も話しておらぬ。", color = Color(0xFFD2C6E6)) }
         items(state.history, key = { it.at.toString() + it.text.hashCode() }) { entry ->
@@ -156,6 +165,54 @@ private fun Screen() {
                     fontSize = 12.sp,
                 )
             }
+        }
+    }
+}
+
+/** Where the owner pastes the scheduled task's URL and token. A saved token is never shown again. */
+@Composable
+private fun AskSettings(state: WarawaState, time: DateTimeFormatter, outlined: ButtonColors) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var pasted by remember { mutableStateOf("") } // not rememberSaveable: the token must not reach the saved state
+    val found = TopicRequest.parse(pasted)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            when {
+                state.askToken == null -> "定期タスクのURLとトークンを両方貼ると、残り5件を切った時に、わらわがClaudeに話題を頼む。"
+                state.askedAt == 0L -> "残り5件を切ったら、Claudeに話題を頼むぞ。"
+                state.askStatus == 200 -> "${time.format(Instant.ofEpochMilli(state.askedAt))} に話題を頼んだぞ。"
+                state.askStatus == 401 -> "トークンが合わぬようじゃ。消して、貼り直しておくれ。"
+                else -> "${time.format(Instant.ofEpochMilli(state.askedAt))} に頼んだが、届かなんだ（${state.askStatus}）。"
+            },
+            color = Color(0xFFD2C6E6),
+            fontSize = 13.sp,
+        )
+        if (state.askToken == null) {
+            OutlinedTextField(
+                value = pasted,
+                onValueChange = { pasted = it },
+                label = { Text("URLとトークン") },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (pasted.isNotBlank() && found == null) Text("まだ片方しか見つからぬ。続けて貼っておくれ。", color = Color(0xFFD2C6E6), fontSize = 13.sp)
+            OutlinedButton(
+                onClick = {
+                    val (task, token) = found ?: return@OutlinedButton
+                    pasted = ""
+                    scope.launch { StateStore.update(context) { it.copy(askTask = task, askToken = token, askedAt = 0, askStatus = 0) } }
+                },
+                enabled = found != null,
+                colors = outlined,
+            ) { Text("しまう") }
+        } else {
+            OutlinedButton(
+                onClick = { scope.launch { StateStore.update(context) { it.copy(askTask = null, askToken = null) } } },
+                colors = outlined,
+            ) { Text("トークンを消す") }
         }
     }
 }

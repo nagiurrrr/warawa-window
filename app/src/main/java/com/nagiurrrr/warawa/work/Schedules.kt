@@ -2,8 +2,12 @@ package com.nagiurrrr.warawa.work
 
 import android.app.AlarmManager
 import android.content.Context
+import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
@@ -13,6 +17,9 @@ import com.nagiurrrr.warawa.widget.WidgetRenderer
 import java.util.concurrent.TimeUnit
 
 private const val TICK_WORK = "warawa-tick"
+private const val ASK_WORK = "warawa-ask"
+private const val FETCH_WORK = "warawa-fetch"
+private val ONLINE = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
 object Schedules {
     /** Wakes every 15 minutes: new topic when due, time-of-day moods, fresh topics from the feed. */
@@ -23,6 +30,18 @@ object Schedules {
 
     fun cancelPeriodic(context: Context) {
         WorkManager.getInstance(context).cancelUniqueWork(TICK_WORK)
+    }
+
+    fun askForTopics(context: Context) {
+        val request = OneTimeWorkRequestBuilder<AskWorker>().setConstraints(ONLINE).build()
+        WorkManager.getInstance(context).enqueueUniqueWork(ASK_WORK, ExistingWorkPolicy.KEEP, request)
+    }
+
+    /** The run takes about a minute, and GitHub may serve a copy up to 5 minutes old. */
+    fun fetchLater(context: Context) {
+        val request = OneTimeWorkRequestBuilder<FetchWorker>()
+            .setInitialDelay(7, TimeUnit.MINUTES).setConstraints(ONLINE).build()
+        WorkManager.getInstance(context).enqueueUniqueWork(FETCH_WORK, ExistingWorkPolicy.REPLACE, request)
     }
 
     /** Ends a temporary mood at [at]. Inexact: a few seconds late is fine. */
@@ -36,6 +55,20 @@ object Schedules {
 class TickWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         Warawa.tick(applicationContext)
+        return Result.success()
+    }
+}
+
+class AskWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        Warawa.askForTopics(applicationContext)
+        return Result.success()
+    }
+}
+
+class FetchWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        Warawa.fetchTopics(applicationContext)
         return Result.success()
     }
 }
