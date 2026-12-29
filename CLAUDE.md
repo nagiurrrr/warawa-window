@@ -116,9 +116,17 @@
 - 気分を試すボタン：押すとその気分が1分間、ウィジェットとプレビューの両方に出る。
 - 話題の履歴：新しい順、日時とタグつき。
 
+## ビルドと配布
+
+- main への push で `.github/workflows/build.yml` が `./gradlew assembleRelease` を実行し、`build-<実行番号>` のリリースに `warawa-window.apk` を添付する。最新は `releases/latest/download/warawa-window.apk` で取れる。
+- `versionCode` は環境変数 `GITHUB_RUN_NUMBER`（なければ 1）。
+- 署名はすべてのビルドで `app/warawa.keystore`（別名 `warawa`、パスワード `android`）を使う。上書きインストールのための固定鍵で、秘密ではない。
+- CI のビルドは公開されるので、`ANTHROPIC_API_KEY` を入れない。キーを使うのはローカルでビルドしたときだけ。
+- ビルドが失敗したら、GitHub の Actions のログを読んで直す。
+
 ## 方針
 
 - 動きは ViewFlipper の自動めくりだけで表す。常駐サービスや短い間隔の再描画は使わない。
 - drawable は名前で引く（`getIdentifier`）。そのためリソースの縮小（`isShrinkResources`）は使わない。
 - 文言はすべてわらわの口調で書く（一人称「わらわ」、相手は「そなた」、敬語は使わない）。
-- ビルドと動作確認は Android Studio と実機で行う。
+- 動作確認は、CI が作った APK を実機に入れて行う。

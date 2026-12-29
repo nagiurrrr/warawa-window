@@ -13,11 +13,15 @@
 
 しくみは図解つきで [docs/guide.md](docs/guide.md) にまとめてある。
 
-## ビルド
+## スマホに入れる
 
-1. Android Studio でこのフォルダを開く（Gradle の同期で必要なものが落ちてくる）。
-2. Claude に話題を考えさせたいときだけ、`local.properties` に `ANTHROPIC_API_KEY=...` を書く（なければ内蔵の話題だけで動く）。
-3. 端末をつないで `app` を実行し、ホーム画面の長押し →「ウィジェット」→「わらわの窓」を置く。
+1. スマホのブラウザで [最新のAPK](https://github.com/nagiurrrr/warawa-window/releases/latest/download/warawa-window.apk) をダウンロードする。
+2. 開いてインストールする（初回だけ、ブラウザからのインストールを許可する）。
+3. ホーム画面の長押し →「ウィジェット」→「わらわの窓」を置く。
+
+main に push するたびに GitHub Actions がビルドし、[リリース](https://github.com/nagiurrrr/warawa-window/releases) に新しい APK を置く。同じ鍵で署名しているので、上書きでインストールできる。
+
+公開の APK には Claude の API キーを入れない。話題は内蔵のものだけで動く。
 
 ## 開発する人（と Claude）へ
 
