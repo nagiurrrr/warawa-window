@@ -78,7 +78,7 @@ def background(c):
     # torii: two posts, one tie beam, and the top lintel curving up a little at both ends
     rect(c, 46, 62, 6, 68, TORII); rect(c, 148, 62, 6, 68, TORII)
     rect(c, 40, 76, 120, 4, TORII)
-    path(c, "M36 58Q100 64 164 58L164 63Q100 69 36 63Z", TORII)
+    path(c, "M36 58.5Q100 61.5 164 58.5L164 63.5Q100 66.5 36 63.5Z", TORII)
 
 def tail(c, deg):
     def draw():

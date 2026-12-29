@@ -32,6 +32,6 @@
         android:fillColor="#B8323F" />
     <path android:pathData="M10.00 84.00 L130.00 84.00 L130.00 88.00 L10.00 88.00 Z"
         android:fillColor="#B8323F" />
-    <path android:pathData="M6.00 66.00 C48.67 70.00 91.33 70.00 134.00 66.00 L134.00 71.00 C91.33 75.00 48.67 75.00 6.00 71.00 Z"
+    <path android:pathData="M6.00 66.50 C48.67 68.50 91.33 68.50 134.00 66.50 L134.00 71.50 C91.33 73.50 48.67 73.50 6.00 71.50 Z"
         android:fillColor="#B8323F" />
 </vector>
