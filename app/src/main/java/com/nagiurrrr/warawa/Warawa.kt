@@ -6,14 +6,14 @@ import com.nagiurrrr.warawa.data.Mood
 import com.nagiurrrr.warawa.data.StateStore
 import com.nagiurrrr.warawa.data.WarawaState
 import com.nagiurrrr.warawa.data.resolveScene
-import com.nagiurrrr.warawa.topic.ClaudeTopics
+import com.nagiurrrr.warawa.topic.TopicFeed
 import com.nagiurrrr.warawa.topic.TopicPicker
 import com.nagiurrrr.warawa.widget.WidgetRenderer
 import com.nagiurrrr.warawa.work.Schedules
 import kotlin.random.Random
 
 private const val TOPIC_EVERY_MS = 90 * 60 * 1000L
-private const val ASK_EVERY_MS = 6 * 60 * 60 * 1000L
+private const val FETCH_EVERY_MS = 60 * 60 * 1000L
 private const val TEST_MS = 60_000L
 
 /** Everything that changes what わらわ shows goes through here, then the widgets are redrawn. */
@@ -23,9 +23,7 @@ object Warawa {
     suspend fun talk(context: Context) {
         val now = System.currentTimeMillis()
         if (isSulking(context, now)) return endSulk(context, now)
-        val needsOne = StateStore.read(context).queue.isEmpty()
-        val fresh = if (needsOne) ClaudeTopics.generate(1, timeoutSeconds = 7) else emptyList()
-        StateStore.update(context) { s -> showNext(context, s.copy(queue = s.queue + fresh), now).copy(lastInteraction = now) }
+        StateStore.update(context) { s -> showNext(context, s, now).copy(lastInteraction = now) }
         refresh(context)
     }
 
@@ -43,14 +41,15 @@ object Warawa {
         refresh(context)
     }
 
-    /** Called by the periodic worker: a new topic every 90 minutes, fresh generated topics every 6 hours. */
+    /** Called by the periodic worker: a new topic every 90 minutes, a look at the topic feed every hour. */
     suspend fun tick(context: Context) {
         val now = System.currentTimeMillis()
         val state = StateStore.read(context)
         if (state.lastInteraction == 0L) StateStore.update(context) { it.copy(lastInteraction = now) }
-        if (ClaudeTopics.enabled && now - state.lastAskAt >= ASK_EVERY_MS) {
-            val fresh = ClaudeTopics.generate(3)
-            StateStore.update(context) { it.copy(queue = it.queue + fresh, lastAskAt = now) }
+        if (now - state.fetchedAt >= FETCH_EVERY_MS) {
+            TopicFeed.fetch()?.let { feed ->
+                StateStore.update(context) { TopicPicker.refill(it, feed).copy(fetchedAt = now) }
+            }
         }
         val busy = state.tempMood != null && now < state.tempUntil
         if (!busy && (state.current == null || now - state.topicAt >= TOPIC_EVERY_MS)) {

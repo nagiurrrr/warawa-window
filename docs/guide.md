@@ -24,7 +24,7 @@
 
 ![話題の流れ](img/topic-flow.png)
 
-内蔵の話題は鉱石・ゲーム・ホビー・推し活などから14件。Claude の APIキーを入れておくと、わらわが新しい話題を自分で考えるようになる。
+内蔵の話題は鉱石・ゲーム・ホビー・推し活などから14件。これとは別に、Claude が考えた話題を GitHub の [claude/topics ブランチ](https://github.com/nagiurrrr/warawa-window/tree/claude/topics) に置いていて、アプリは1時間ごとに見に行き、そちらを先に話す。
 
 ## ウィジェットの置き方
 

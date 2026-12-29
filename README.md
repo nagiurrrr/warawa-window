@@ -21,7 +21,7 @@
 
 main に push するたびに GitHub Actions がビルドし、[リリース](https://github.com/nagiurrrr/warawa-window/releases) に新しい APK を置く。同じ鍵で署名しているので、上書きでインストールできる。
 
-公開の APK には Claude の API キーを入れない。話題は内蔵のものだけで動く。
+話題は、内蔵のものと、Claude が考えて [claude/topics ブランチ](https://github.com/nagiurrrr/warawa-window/tree/claude/topics) に置いたものを使う。APK に API キーは入っていない。
 
 ## 開発する人（と Claude）へ
 

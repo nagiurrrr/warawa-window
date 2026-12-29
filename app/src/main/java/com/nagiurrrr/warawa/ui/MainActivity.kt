@@ -60,7 +60,6 @@ import com.nagiurrrr.warawa.data.StateStore
 import com.nagiurrrr.warawa.data.WarawaState
 import com.nagiurrrr.warawa.data.resolveScene
 import com.nagiurrrr.warawa.data.skyAt
-import com.nagiurrrr.warawa.topic.ClaudeTopics
 import com.nagiurrrr.warawa.work.Schedules
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -127,7 +126,8 @@ private fun Screen() {
         item {
             val next = (state.topicAt + 90 * 60 * 1000L - now).coerceAtLeast(0) / 60_000
             Text(
-                "Claudeの話題生成：" + (if (ClaudeTopics.enabled) "使う" else "使わない（APIキーなし）") +
+                "Claudeが考えた話題：残り${state.queue.size}件" +
+                    (if (state.fetchedAt > 0) "（${time.format(Instant.ofEpochMilli(state.fetchedAt))} に取得）" else "（まだ取得しておらぬ）") +
                     "\n次の定期の話題まで：約${next}分",
                 color = Color(0xFFD2C6E6),
                 fontSize = 13.sp,

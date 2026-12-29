@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit
 private const val TICK_WORK = "warawa-tick"
 
 object Schedules {
-    /** Wakes every 15 minutes: new topic when due, time-of-day moods, fresh generated topics. */
+    /** Wakes every 15 minutes: new topic when due, time-of-day moods, fresh topics from the feed. */
     fun ensurePeriodic(context: Context) {
         val request = PeriodicWorkRequestBuilder<TickWorker>(15, TimeUnit.MINUTES).build()
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(TICK_WORK, ExistingPeriodicWorkPolicy.KEEP, request)

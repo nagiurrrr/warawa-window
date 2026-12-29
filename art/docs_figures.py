@@ -147,8 +147,8 @@ def topic_figure(path):
     for ty in (y - 35, y + 85, y + 205): arrow(d, tx + bw, y + 85 + bh / 2, ax, ty + bh / 2)
     # generation note
     d.rounded_rectangle((tx, y + 330, W - 40, y + 410), 18, outline=LINE, width=3)
-    d.text((tx + 20, y + 344), "Claudeに考えさせる（APIキーがある時だけ）", fill=INK, font=font(18, True))
-    d.text((tx + 20, y + 376), "6時間ごとに3件まとめて考えておく。タップの時に在庫がなければ1件", fill=MUTE, font=font(17))
+    d.text((tx + 20, y + 344), "Claudeが考えた話題の届き方", fill=INK, font=font(18, True))
+    d.text((tx + 20, y + 376), "定期タスクがGitHubに置き、アプリが1時間ごとに取りに行く", fill=MUTE, font=font(17))
     img.save(path)
 
 

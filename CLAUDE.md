@@ -17,7 +17,7 @@
 - 定期処理：WorkManager の `PeriodicWorkRequest`（15分周期、一意名 `warawa-tick`）。
 - 一時的な気分の終了：AlarmManager の `setAndAllowWhileIdle`（正確さは不要。正確なアラームの権限は取らない）。
 - 保存：DataStore（Preferences）。状態全体を `WarawaState` の JSON 1件として保存する。
-- 話題生成（任意）：Anthropic Messages API を OkHttp で呼ぶ。JSON は kotlinx.serialization。
+- 話題の取得：GitHub に置いた JSON を `HttpURLConnection` で読む。JSON は kotlinx.serialization。
 
 ## コードの地図
 
@@ -28,7 +28,7 @@
   - `data/AppAssets.kt`：assets の読み込みと、drawable 名から resource id への変換。
   - `data/StateStore.kt`：DataStore への読み書き。
   - `topic/TopicPicker.kt`：次の話題の選択と履歴への記録。
-  - `topic/ClaudeTopics.kt`：Claude による話題生成。モデル名は定数 `TOPIC_MODEL`。
+  - `topic/TopicFeed.kt`：Claude が考えた話題の取得。
   - `widget/WidgetRenderer.kt`：サイズ別 RemoteViews の組み立て。
   - `widget/BubbleImage.kt`：吹き出しの画像を描く。
   - `widget/WarawaWidgetProvider.kt`、`widget/WidgetActionReceiver.kt`：ウィジェットの更新とタップの受け口。
@@ -112,21 +112,20 @@
 - 選び方：待ち行列（Claude が考えた話題）の先頭から。空なら内蔵の話題を `builtinNext` から順に巡回し、24時間以内に出たものと現在の話題は飛ばす。
 - 履歴は新しい順に最大50件。
 
-### Claude による話題生成
+### Claude が考えた話題
 
-- `local.properties` の `ANTHROPIC_API_KEY` が空でないときだけ有効。値は `BuildConfig.ANTHROPIC_API_KEY` に入る。キーをリポジトリやログに出さない。
-- `tick` のたび、前回の生成から6時間以上経っていれば3件を生成して待ち行列に足す。
-- 吹き出しのタップ（アプリでは[話して]）のとき待ち行列が空なら、その場で1件を生成する（タイムアウト7秒。ブロードキャストの持ち時間に収めるため）。
-- 失敗・タイムアウト（既定15秒）・キー未設定のときは、何も表示せず内蔵の話題を使う。
-- system プロンプト：わらわの人物像（寂れた神社に宿る妖狐、一人称「わらわ」、相手は「そなた」、尊大で少しからかう古風な口調、敬語なし）、話題の元になる好きなものの一覧、形式（1話題2文、1文24字以内、確かな事実だけ、1行1件の `{"text": ..., "tags": [...]}`）。
-- user メッセージには今日の日付と曜日、件数だけを入れる。それ以外の個人情報は送らない。
+- 持ち主のサブスクリプションで動く Claude Code の定期タスクが話題を書き、ブランチ `claude/topics` の `topics.json` に置く。アプリは API を呼ばず、キーも持たない。
+- `claude/topics` は main と履歴を共有しない。`topics.json`（新しいものが先頭、最大40件）と、タスクが従う指示 `PROMPT.md` だけを置く。人物像・題材・形式を変えるときは `PROMPT.md` を直す。
+- `tick` のたび、前回の取得から1時間以上経っていれば raw.githubusercontent.com から取得し、履歴にないものだけで待ち行列を作り直す。
+- 取得に失敗したら何も表示せず、待ち行列をそのまま使い、次の `tick` でまた試す。
+- リポジトリは公開なので、話題に持ち主個人のことを書かない。
 
 ## アプリ画面
 
 - わらわのプレビュー：ウィジェットと同じ4層を重ね、同じ `sequences.json` でコマを送る。
 - 吹き出し：ウィジェットと同じ文・書体・空ごとの色で、上向きのしっぽを付ける。背景が濃いので色は透かさない。
 - [話して]（吹き出しのタップと同じ）と [撫でる]（本体タップと同じ）。
-- 状態：Claude の話題生成を使うかどうか、次の定期の話題までの分数。
+- 状態：Claude が考えた話題の残り件数と取得した日時、次の定期の話題までの分数。
 - 気分を試すボタン：押すとその気分が1分間、ウィジェットとプレビューの両方に出る。
 - 話題の履歴：新しい順、日時とタグつき。
 
@@ -135,7 +134,6 @@
 - main への push で `.github/workflows/build.yml` が `./gradlew assembleRelease` を実行し、`build-<実行番号>` のリリースに `warawa-window.apk` を添付する。最新は `releases/latest/download/warawa-window.apk` で取れる。
 - `versionCode` は環境変数 `GITHUB_RUN_NUMBER`（なければ 1）。
 - 署名はすべてのビルドで `app/warawa.keystore`（別名 `warawa`、パスワード `android`）を使う。上書きインストールのための固定鍵で、秘密ではない。
-- CI のビルドは公開されるので、`ANTHROPIC_API_KEY` を入れない。キーを使うのはローカルでビルドしたときだけ。
 - ビルドが失敗したら、GitHub の Actions のログを読んで直す。
 
 ## 方針

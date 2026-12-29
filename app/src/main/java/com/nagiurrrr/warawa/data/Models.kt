@@ -40,6 +40,7 @@ data class Lines(
 data class WarawaState(
     val current: Topic? = null,
     val topicAt: Long = 0,
+    /** Topics from the feed not shown yet, newest first. */
     val queue: List<Topic> = emptyList(),
     val history: List<HistoryEntry> = emptyList(),
     /** Built-in topic to try next, as an index into topics.json. */
@@ -51,5 +52,6 @@ data class WarawaState(
     /** Mood to show for 10 s once the current temporary mood ends (doya / aburaage after talking). */
     val after: String? = null,
     val lastInteraction: Long = 0,
-    val lastAskAt: Long = 0,
+    /** When the topic feed was last read successfully. */
+    val fetchedAt: Long = 0,
 )

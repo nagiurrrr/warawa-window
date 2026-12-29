@@ -7,7 +7,7 @@ import com.nagiurrrr.warawa.data.WarawaState
 private const val DAY_MS = 24 * 60 * 60 * 1000L
 private const val HISTORY_MAX = 50
 
-/** Chooses the next topic: generated ones first, then built-in ones in order, skipping any shown in the last 24 h. */
+/** Chooses the next topic: ones from the feed first, then built-in ones in order, skipping any shown in the last 24 h. */
 object TopicPicker {
     fun next(state: WarawaState, builtin: List<Topic>, now: Long): Pair<Topic, WarawaState> {
         if (state.queue.isNotEmpty()) {
@@ -21,6 +21,12 @@ object TopicPicker {
             .firstOrNull { builtin[it].text !in recent && builtin[it].text != state.current?.text }
             ?: (0 until n).map { (start + it) % n }.first { builtin[it].text != state.current?.text }
         return builtin[index] to state.copy(builtinNext = index + 1)
+    }
+
+    /** Replaces the queue with the topics of [feed] that the history does not hold. */
+    fun refill(state: WarawaState, feed: List<Topic>): WarawaState {
+        val shown = state.history.map { it.text }.toSet()
+        return state.copy(queue = feed.filter { it.text !in shown })
     }
 
     /** Makes [topic] current and records it in the history. */
