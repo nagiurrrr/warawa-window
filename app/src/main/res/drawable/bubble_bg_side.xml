@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Speech bubble with its tail pointing left, and a small ▼ in the corner: tap for the next topic.
+     The color is translucent, so the tail must touch the box without overlapping it. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:left="8dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/bubble" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+    <item
+        android:width="8dp"
+        android:height="16dp"
+        android:drawable="@drawable/bubble_tail_left"
+        android:gravity="left|center_vertical" />
+    <item
+        android:width="10dp"
+        android:height="8dp"
+        android:bottom="6dp"
+        android:drawable="@drawable/ic_next"
+        android:end="10dp"
+        android:gravity="bottom|end" />
+</layer-list>

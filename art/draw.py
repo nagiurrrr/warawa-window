@@ -69,12 +69,20 @@ def star4(c, x, y, r, color, a=1.0):
     poly(c, [(x, y - r), (x + k, y - k), (x + r, y), (x + k, y + k), (x, y + r), (x - k, y + k), (x - r, y), (x - k, y - k)], color, a)
 
 # ---------- layers ----------
+def crescent(c, x, y, r, x2, y2, r2, color):
+    """The disc (x, y, r) minus the disc (x2, y2, r2), as one path so that whatever is behind shows through."""
+    d = math.hypot(x2 - x, y2 - y); t = math.atan2(y2 - y, x2 - x)
+    a = math.acos((d * d + r * r - r2 * r2) / (2 * d * r)); b = math.acos((d * d + r2 * r2 - r * r) / (2 * d * r2))
+    c.arc(x, y, r, t + a, t + 2 * math.pi - a)
+    c.arc_negative(x2, y2, r2, t + math.pi + b, t + math.pi - b)
+    c.close_path(); fill(c, color)
+
 def background(c):
     c.set_source_rgba(*rgb(GROUND)); c.paint()
     for x, y in [(70, -4), (128, -6)]: oval(c, x, y, 2.5, 2.5, STAR)
     for x, y in [(22, 14), (48, 6), (175, 34), (186, 18), (40, 44), (60, 26), (160, 48)]:
         oval(c, x, y, 2.5, 2.5, STAR)
-    oval(c, 140, 2, 20, 20, STAR); oval(c, 146, -1, 18, 18, GROUND)   # crescent
+    crescent(c, 150, 12, 10, 155, 8, 9, STAR)
     # torii: two posts, one tie beam, and the top lintel curving up a little at both ends
     rect(c, 46, 62, 6, 68, TORII); rect(c, 148, 62, 6, 68, TORII)
     rect(c, 40, 76, 120, 4, TORII)

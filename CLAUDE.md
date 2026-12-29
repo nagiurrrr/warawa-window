@@ -42,7 +42,7 @@
 ## 絵
 
 - わらわは4層を同じ大きさで重ねて描く。下から順に：
-  1. `warawa_bg`（ImageView、固定。夜空・月・鳥居）
+  1. `warawa_bg`（ImageView、固定。星・月・鳥居。夜空の色は塗らず、ウィジェットの半透明の背景を透かす）
   2. 尻尾（ViewFlipper `tail_flipper`、`tailIntervalMs` ごとにめくる）
   3. `warawa_body`（ImageView、固定。後ろ髪・装束）
   4. 顔（ViewFlipper `face_flipper`、`faceIntervalMs` ごとにめくる。耳・前髪・表情・小物を含む）
@@ -81,6 +81,7 @@
 - `widget_wide`（4×2）：横並び。上下は高さの1割ずつを透明な余白にする。左にステージ（幅は半分、余白なしでウィジェットの端まで）、右に吹き出し（幅は半分、高さ全部）。文字は 12〜18sp で、枠に収まる最大の大きさに自動で合わせる。
 - `widget_small`（2×2）：上にステージ、下に吹き出し（最大2行）。
 - `widget_tall`（高さ3セル以上）：縦並び。ステージ（残りの高さ全部）、吹き出し（最大3行）。
+- 吹き出しにはわらわの方を向くしっぽを付ける（`widget_wide` は左向きの `bubble_bg_side`、ほかは上向きの `bubble_bg`）。
 - 名札やボタンは置かない。タップできる印として、吹き出しの右下に小さな ▼ を出す。
 - `widget_small` と `widget_tall` の吹き出しは末尾を `…` で省略する。全文と履歴はアプリ（ランチャーのアイコンから開く）で読める。
 - view id：ステージは `stage`、吹き出しは `bubble`。
@@ -88,7 +89,7 @@
   - `stage`：`WidgetActionReceiver.ACTION_REACT`（照れる／ふふん）。
   - `bubble`：`ACTION_TALK`（次の話題）。
 - 気分が変わったら、その気分の `face` / `tail` の列で `widget_frame` を子に持つようにフリッパーを組み直し（`removeAllViews` → `addView`）、`setFlipInterval` を設定して `updateAppWidget` する。
-- 色：背景 `#2E2656`、吹き出し `#FFF8EE`（文字 `#2E2340`）、▼ `#C9353F`。ダークモードでも同じ。
+- 色：背景 `#2E2656`（不透明度 50%）、吹き出し `#FFF8EE`（不透明度 72%、文字 `#2E2340`）、▼ `#C9353F`。ダークモードでも同じ。
 - 画面が消えている間はフリッパーが止まる。これは仕様どおり。
 
 ## 話題

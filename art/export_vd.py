@@ -55,6 +55,8 @@ class Rec:
             p2 = (cx + r * (math.cos(t2) + k * math.sin(t2)), cy + r * (math.sin(t2) - k * math.cos(t2)))
             self.curve_to(*p1, *p2, cx + r * math.cos(t2), cy + r * math.sin(t2))
 
+    arc_negative = arc   # arc() already follows the sign of a2 - a1
+
     def rectangle(self, x, y, w, h):
         self.move_to(x, y); self.line_to(x + w, y); self.line_to(x + w, y + h); self.line_to(x, y + h); self.close_path()
 
@@ -140,7 +142,8 @@ def main(root):
     def write(name, paths):
         open(os.path.join(dr, name + ".xml"), "w").write(vd(paths))
     bg = record(draw.background); body = record(draw.body)
-    write("warawa_bg", bg); write("warawa_body", body)
+    write("warawa_bg", bg[1:])   # without the sky: the widget background is translucent
+    write("warawa_body", body)
     tails = {}; seqs = {}
     for mood, (faces, tail_angles) in CHOSEN.items():
         tail_names = []

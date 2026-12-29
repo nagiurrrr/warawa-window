@@ -19,12 +19,14 @@
         android:id="@+id/bubble"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
         android:background="@drawable/bubble_bg"
         android:ellipsize="end"
         android:lineSpacingMultiplier="1.15"
         android:maxLines="3"
-        android:padding="12dp"
+        android:paddingStart="12dp"
+        android:paddingTop="20dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="12dp"
         android:textColor="@color/bubble_ink"
         android:textSize="18sp" />
 </LinearLayout>
