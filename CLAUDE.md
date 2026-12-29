@@ -30,6 +30,7 @@
   - `topic/TopicPicker.kt`：次の話題の選択と履歴への記録。
   - `topic/ClaudeTopics.kt`：Claude による話題生成。モデル名は定数 `TOPIC_MODEL`。
   - `widget/WidgetRenderer.kt`：サイズ別 RemoteViews の組み立て。
+  - `widget/BubbleImage.kt`：吹き出しの画像を描く。
   - `widget/WarawaWidgetProvider.kt`、`widget/WidgetActionReceiver.kt`：ウィジェットの更新とタップの受け口。
   - `work/Schedules.kt`：定期処理の登録、アラーム、`TickWorker`。
   - `ui/MainActivity.kt`：アプリ画面。
@@ -76,14 +77,16 @@
 
 ## ウィジェット
 
-- サイズ別のレイアウトを `RemoteViews(Map<SizeF, RemoteViews>)` で出し分ける。キーは (110,110)→`widget_small`、(250,110)→`widget_wide`、(110,250) と (250,250)→`widget_tall`。
+- サイズ別のレイアウトを `RemoteViews(Map<SizeF, RemoteViews>)` で出し分ける。キーはランチャーが渡す実際の大きさ（`OPTION_APPWIDGET_SIZES`）。高さ 250dp 以上は `widget_tall`、それ以外で幅 250dp 以上は `widget_wide`、残りは `widget_small`。大きさが変わったら描き直す。
 - 既定サイズは 4×2（`targetCellWidth=4`、`targetCellHeight=2`）。2×2〜4×4 にリサイズできる。
-- `widget_wide`（4×2）：横並び。上下は高さの1割ずつを透明な余白にする。左にステージ（幅は半分、余白なしでウィジェットの端まで）、右に吹き出し（幅は半分、高さ全部）。文字は 12〜18sp で、枠に収まる最大の大きさに自動で合わせる。
-- `widget_small`（2×2）：上にステージ、下に吹き出し（最大2行）。
-- `widget_tall`（高さ3セル以上）：縦並び。ステージ（残りの高さ全部）、吹き出し（最大3行）。
-- 吹き出しにはわらわの方を向くしっぽを付ける（`widget_wide` は左向きの `bubble_bg_side`、ほかは上向きの `bubble_bg`）。
+- `widget_wide`（4×2）：横並び。上下は高さの1割ずつを透明な余白にする。左にステージ（幅は半分、余白なしでウィジェットの端まで）、右に吹き出し（幅は半分、高さ全部）。
+- `widget_small`（2×2）：上にステージ、下に吹き出し（高さ 60dp）。
+- `widget_tall`（高さ3セル以上）：縦並び。ステージ（残りの高さ全部）、吹き出し（高さ 112dp）。
+- 吹き出しは形・文字・▼ をまとめて `BubbleImage` が画像に描き、`setImageViewBitmap` で渡す。ウィジェットの TextView は同梱の書体を読めないため。読み上げ用に `contentDescription` へ文を入れる。
+- 書体は Zen丸ゴシック Medium（`res/font/`、SIL OFL。ライセンスは `assets/licenses/`）。文字は 12〜18sp で、枠に収まる最大の大きさにする。12sp でも入らなければ末尾を `…` で省略する。
+- 吹き出しにはわらわの方を向くしっぽを付ける（`widget_wide` は左向き、ほかは上向き）。
 - 名札やボタンは置かない。タップできる印として、吹き出しの右下に小さな ▼ を出す。
-- `widget_small` と `widget_tall` の吹き出しは末尾を `…` で省略する。全文と履歴はアプリ（ランチャーのアイコンから開く）で読める。
+- 全文と履歴はアプリ（ランチャーのアイコンから開く）で読める。
 - view id：ステージは `stage`、吹き出しは `bubble`。
 - タップ：
   - `stage`：`WidgetActionReceiver.ACTION_REACT`（照れる／ふふん）。
@@ -91,13 +94,13 @@
 - 気分が変わったら、その気分の `face` / `tail` の列で `widget_frame` を子に持つようにフリッパーを組み直し（`removeAllViews` → `addView`）、`setFlipInterval` を設定して `updateAppWidget` する。
 - 背景は時間帯で変わる。上から下へのグラデーションで、不透明度は 68%。`tick` の描き直しで切り替わるので、最大15分ほど遅れる。
 
-  | 空 | 時間 | 上 → 下 |
-  | --- | --- | --- |
-  | `day` | 6:00〜16:00 | `#5B9BD0` → `#A9D3EA` |
-  | `evening` | 16:00〜19:00 | `#6A4A8C` → `#D9785A` |
-  | `night` | 19:00〜6:00 | `#2E2656` |
+  | 空 | 時間 | 背景（上 → 下） | 吹き出し（不透明度 62%） |
+  | --- | --- | --- | --- |
+  | `day` | 6:00〜16:00 | `#5B9BD0` → `#A9D3EA` | `#1F4468` |
+  | `evening` | 16:00〜19:00 | `#6A4A8C` → `#D9785A` | `#4A2747` |
+  | `night` | 19:00〜6:00 | `#2E2656` | `#1C1638` |
 
-- 色：吹き出し `#FFF8EE`（不透明度 85%、文字 `#2E2340`）、▼ `#C9353F`。ダークモードでも同じ。
+- 色：吹き出しの文字 `#FFF3E6`、▼ `#F6B9A8`。ダークモードでも同じ。
 - 画面が消えている間はフリッパーが止まる。これは仕様どおり。
 
 ## 話題

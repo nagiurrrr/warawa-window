@@ -15,32 +15,39 @@ import com.nagiurrrr.warawa.data.WarawaState
 import com.nagiurrrr.warawa.data.resolveScene
 import com.nagiurrrr.warawa.data.skyAt
 
-/** Builds the widget's RemoteViews: one layout per size, flippers filled with the current mood's frames. */
+/** Builds the widget's RemoteViews: one layout per size, the bubble as an image, flippers filled with the current mood's frames. */
 object WidgetRenderer {
 
     fun updateAll(context: Context, state: WarawaState) {
         val manager = AppWidgetManager.getInstance(context)
         val ids = manager.getAppWidgetIds(ComponentName(context, WarawaWidgetProvider::class.java))
-        if (ids.isEmpty()) return
-        manager.updateAppWidget(ids, build(context, state))
+        for (id in ids) manager.updateAppWidget(id, build(context, state, sizes(manager, id)))
     }
 
-    fun build(context: Context, state: WarawaState): RemoteViews {
-        val assets = AppAssets.get(context)
+    /** The exact sizes the launcher shows this widget at, e.g. one for portrait and one for landscape. */
+    private fun sizes(manager: AppWidgetManager, id: Int): List<SizeF> {
+        @Suppress("DEPRECATION")
+        val sizes = manager.getAppWidgetOptions(id).getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
+        return if (sizes.isNullOrEmpty()) listOf(SizeF(250f, 110f)) else sizes
+    }
+
+    private fun build(context: Context, state: WarawaState, sizes: List<SizeF>): RemoteViews {
         val now = System.currentTimeMillis()
-        val scene = resolveScene(state, assets.lines, now)
+        val scene = resolveScene(state, AppAssets.get(context).lines, now)
         val sky = skyAt(now)
-        return RemoteViews(
-            mapOf(
-                SizeF(110f, 110f) to layout(context, R.layout.widget_small, scene, sky),
-                SizeF(250f, 110f) to layout(context, R.layout.widget_wide, scene, sky),
-                SizeF(110f, 250f) to layout(context, R.layout.widget_tall, scene, sky),
-                SizeF(250f, 250f) to layout(context, R.layout.widget_tall, scene, sky),
-            ),
-        )
+        return RemoteViews(sizes.associateWith { layout(context, it, scene, sky) })
     }
 
-    private fun layout(context: Context, layoutId: Int, scene: Scene, sky: Sky): RemoteViews {
+    private fun layout(context: Context, size: SizeF, scene: Scene, sky: Sky): RemoteViews {
+        // The bubble sizes follow the margins and weights in the layout files.
+        val (layoutId, bubble) = when {
+            size.height >= 250 -> R.layout.widget_tall to
+                BubbleImage.draw(context, scene.text, sky, size.width - 20, 112f, padY = 12f, tailLeft = false)
+            size.width >= 250 -> R.layout.widget_wide to
+                BubbleImage.draw(context, scene.text, sky, size.width / 2 - 5, size.height * 0.8f - 20, padY = 12f, tailLeft = true)
+            else -> R.layout.widget_small to
+                BubbleImage.draw(context, scene.text, sky, size.width - 16, 60f, padY = 6f, tailLeft = false)
+        }
         val assets = AppAssets.get(context)
         val frames = assets.frames(scene.mood)
         return RemoteViews(context.packageName, layoutId).apply {
@@ -48,7 +55,8 @@ object WidgetRenderer {
             fill(context, this, R.id.tail_flipper, frames.tail, frames.tailIntervalMs)
             setInt(android.R.id.background, "setBackgroundResource", sky.background)
             setImageViewResource(R.id.scenery, sky.scenery)
-            setTextViewText(R.id.bubble, scene.text)
+            setImageViewBitmap(R.id.bubble, bubble)
+            setContentDescription(R.id.bubble, scene.text)
             setOnClickPendingIntent(R.id.stage, broadcast(context, WidgetActionReceiver.ACTION_REACT, 1))
             setOnClickPendingIntent(R.id.bubble, broadcast(context, WidgetActionReceiver.ACTION_TALK, 2))
         }

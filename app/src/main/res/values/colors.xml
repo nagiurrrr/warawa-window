@@ -7,7 +7,10 @@
     <color name="sky_evening_bottom">#ADD9785A</color>
     <color name="sky_night_top">#AD2E2656</color>
     <color name="sky_night_bottom">#AD2E2656</color>
-    <color name="bubble">#D9FFF8EE</color>
-    <color name="bubble_ink">#2E2340</color>
-    <color name="next_mark">#C9353F</color>
+    <!-- Speech bubble, 62% opaque, over the matching sky. -->
+    <color name="bubble_day">#9E1F4468</color>
+    <color name="bubble_evening">#9E4A2747</color>
+    <color name="bubble_night">#9E1C1638</color>
+    <color name="bubble_ink">#FFF3E6</color>
+    <color name="next_mark">#F6B9A8</color>
 </resources>

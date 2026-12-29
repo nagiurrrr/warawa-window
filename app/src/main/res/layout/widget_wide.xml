@@ -23,7 +23,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1" />
 
-        <TextView
+        <ImageView
             android:id="@+id/bubble"
             android:layout_width="0dp"
             android:layout_height="match_parent"
@@ -31,16 +31,6 @@
             android:layout_marginEnd="10dp"
             android:layout_marginBottom="10dp"
             android:layout_weight="1"
-            android:autoSizeMaxTextSize="18sp"
-            android:autoSizeMinTextSize="12sp"
-            android:autoSizeTextType="uniform"
-            android:background="@drawable/bubble_bg_side"
-            android:gravity="center_vertical"
-            android:lineSpacingMultiplier="1.15"
-            android:paddingStart="18dp"
-            android:paddingTop="12dp"
-            android:paddingEnd="10dp"
-            android:paddingBottom="12dp"
-            android:textColor="@color/bubble_ink" />
+            android:scaleType="centerInside" />
     </LinearLayout>
 </LinearLayout>
