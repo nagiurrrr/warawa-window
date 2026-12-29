@@ -6,7 +6,7 @@
 2. `LIKES.md` と `topics.json` を読み、内容が重ならない話題を5件書く。
 3. 新しい5件を先頭に足し、古いものを末尾から削って40件以内にする。
 4. JSON として読めること、下の「形式」を満たすことを確かめる。
-5. `topics.json` だけをコミットし、`claude/topics` に push する。コミットメッセージは `chore: 話題を足す`。force push はしない。ほかのブランチ、issue、プルリクエストには触れない。
+5. `topics.json` だけをコミットし、`claude/topics` に push する。コミットメッセージは `chore: 話題を足す`。force push はしない。push が拒まれたら、別の実行が先に話題を足している。`origin/claude/topics` を取得し直してその上に自分のコミットをやり直し（手順3と4も行う）、もう一度 push する。ほかのブランチ、issue、プルリクエストには触れない。
 
 ## 話し手
 
