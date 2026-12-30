@@ -1,4 +1,5 @@
-"""Draw the widget layout figure for CLAUDE.md (docs/widget-layout.png)."""
+"""Draw the widget layout figure for the human guide (docs/guide.md).
+Run: python art/layout_figure.py docs/img/widget-layout.png"""
 import sys
 from PIL import Image, ImageDraw, ImageFont
 

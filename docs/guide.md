@@ -66,15 +66,6 @@ Claude アプリがあればアプリで、なければブラウザで開く。�
 
 ![ウィジェットのレイアウト](img/widget-layout.png)
 
-### 絵を描き直すには
-
-1. `art/draw.py` を直し、`python art/draw.py /tmp/warawa_gifs` で GIF を書き出して見た目を確かめる。
-2. よければ `python art/export_vd.py .` でアプリ用の絵に書き出す。
-3. この資料の図は、次の3つで作り直せる。
-   - 紹介の図：`python art/promo_figures.py docs/img`
-   - しくみの図：`python art/docs_figures.py docs/img`
-   - レイアウトの寸法：`python art/layout_figure.py docs/img/widget-layout.png`
-
 ### 話題の出どころ
 
 ![話題の流れ](img/topic-flow.png)
