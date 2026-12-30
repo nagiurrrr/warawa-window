@@ -79,6 +79,6 @@ Claude アプリがあればアプリで、なければブラウザで開く。�
 
 ![話題の流れ](img/topic-flow.png)
 
-Claude が考えた話題を GitHub の [claude/topics ブランチ](https://github.com/nagiurrrr/warawa-window/tree/claude/topics) に置いていて、アプリは1時間ごとに見に行き、そちらを先に話す。アプリ画面で定期タスクの URL とトークンを貼っておくと、残りが5件を切った時に、アプリから Claude に続きを頼む。
+Claude が考えた話題を GitHub の [claude/topics ブランチ](https://github.com/nagiurrrr/warawa-window/tree/claude/topics) に置いていて、アプリは1時間ごとに取りに行く。アプリ画面で定期タスクの URL とトークンを貼っておくと、残りが5件を切った時に、アプリから Claude に続きを頼む。
 
 ![話題が届くまで。Claude Duet が好きなものを GitHub に書き、Claude の定期タスクがそれを読んで話題を置き、わらわウィンドウが取りに行って吹き出しに出す。残りが5件を切ったら続きを頼む](img/topic-sequence.png)
