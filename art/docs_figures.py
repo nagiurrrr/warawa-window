@@ -129,8 +129,11 @@ def topic_figure(path):
     box(d, px, y + 85, bw, bh, "次の話題を選ぶ", "#E8E3F4")
     arrow(d, 40 + bw, y + bh / 2, px, y + 85 + 30); arrow(d, 40 + bw, y + 170 + bh / 2, px, y + 85 + bh - 30)
     # sources
-    box(d, px, y + 260, bw, 70, "Claudeが考えた話題", "#FFF8EE", sub="まだ話していないもの")
-    arrow(d, px + bw / 2, y + 260, px + bw / 2, y + 85 + bh + 4)
+    box(d, px, y + 290, bw, 70, "Claudeが考えた話題", "#FFF8EE", sub="まだ話していないもの")
+    top, bottom, mid = y + 85 + bh + 4, y + 286, px + bw / 2
+    arrow(d, mid - 22, top, mid - 22, bottom); arrow(d, mid + 22, bottom, mid + 22, top)
+    d.text((mid - 36, (top + bottom) / 2), "見に行く", fill=MUTE, font=font(17), anchor="rm")
+    d.text((mid + 36, (top + bottom) / 2), "1件もらう", fill=MUTE, font=font(17), anchor="lm")
     # talking
     tx = px + bw + 90
     box(d, tx, y + 85, bw, bh, "話す", RED, ink="#FFFFFF", sub="20秒・吹き出しに新しい話題")
