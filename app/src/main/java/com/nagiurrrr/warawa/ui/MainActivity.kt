@@ -1,9 +1,12 @@
 package com.nagiurrrr.warawa.ui
 
+import android.Manifest
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -72,6 +75,7 @@ import com.nagiurrrr.warawa.data.WarawaState
 import com.nagiurrrr.warawa.data.resolveScene
 import com.nagiurrrr.warawa.data.skyAt
 import com.nagiurrrr.warawa.topic.TopicRequest
+import com.nagiurrrr.warawa.topic.Weather
 import com.nagiurrrr.warawa.topic.claudeChatIntent
 import com.nagiurrrr.warawa.work.Schedules
 import kotlinx.coroutines.delay
@@ -157,8 +161,10 @@ private fun Screen() {
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
-        item { Heading("話題が尽きそうな時") }
+        item { Heading("Claudeに話題を頼む") }
         item { AskSettings(state, time, outlined) }
+        item { Heading("天気の話") }
+        item { WeatherSettings(state, Weather.access(context), time, outlined) }
         item { Heading("話題の履歴") }
         item {
             Text(
@@ -185,7 +191,7 @@ private fun Screen() {
     }
 }
 
-/** Where the owner pastes the scheduled task's URL and token. A saved token is never shown again. */
+/** Where the owner pastes the cloud task's URL and token. A saved token is never shown again. */
 @Composable
 private fun AskSettings(state: WarawaState, time: DateTimeFormatter, outlined: ButtonColors) {
     val context = LocalContext.current
@@ -195,8 +201,8 @@ private fun AskSettings(state: WarawaState, time: DateTimeFormatter, outlined: B
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             when {
-                state.askToken == null -> "定期タスクのURLとトークンを両方貼ると、残り5件を切った時に、わらわがClaudeに話題を頼む。"
-                state.askedAt == 0L -> "残り5件を切ったら、Claudeに話題を頼むぞ。"
+                state.askToken == null -> "話題を書くClaudeのURLとトークンを両方貼ると、6時間ごとと、残り5件を切った時に、わらわが話題を頼む。"
+                state.askedAt == 0L -> "もうすぐClaudeに話題を頼むぞ。"
                 state.askStatus == 200 -> "${time.format(Instant.ofEpochMilli(state.askedAt))} に話題を頼んだぞ。"
                 state.askStatus == 401 -> "トークンが合わぬようじゃ。消して、貼り直しておくれ。"
                 else -> "${time.format(Instant.ofEpochMilli(state.askedAt))} に頼んだが、届かなんだ（${state.askStatus}）。"
@@ -229,6 +235,31 @@ private fun AskSettings(state: WarawaState, time: DateTimeFormatter, outlined: B
                 onClick = { scope.launch { StateStore.update(context) { it.copy(askTask = null, askToken = null) } } },
                 colors = outlined,
             ) { Text("トークンを消す") }
+        }
+    }
+}
+
+/** Asks for the location in the two steps Android wants: while in use, then always (on its settings page). */
+@Composable
+private fun WeatherSettings(state: WarawaState, access: Weather.Access, time: DateTimeFormatter, outlined: ButtonColors) {
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {} // Screen looks at the access every second
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            when {
+                access == Weather.Access.NONE -> "おおよその位置を教えてくれれば、Claudeに話題を頼む時、そなたのいる所の天気も添えるぞ。"
+                access == Weather.Access.IN_USE -> "あと一歩じゃ。わらわは裏で天気を見るゆえ、「常に許可」を選んでおくれ。"
+                state.weather == null -> "次に話題を頼む時から、天気も添えるぞ。"
+                else -> "${time.format(Instant.ofEpochMilli(state.weatherAt))} に見た天気\n${state.weather}"
+            },
+            color = Color(0xFFD2C6E6),
+            fontSize = 13.sp,
+        )
+        when (access) {
+            Weather.Access.NONE ->
+                OutlinedButton(onClick = { ask.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }, colors = outlined) { Text("位置を教える") }
+            Weather.Access.IN_USE ->
+                OutlinedButton(onClick = { ask.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION) }, colors = outlined) { Text("「常に許可」にする") }
+            Weather.Access.ALWAYS -> Unit
         }
     }
 }

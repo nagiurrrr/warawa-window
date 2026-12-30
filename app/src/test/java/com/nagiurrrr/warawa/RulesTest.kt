@@ -9,7 +9,10 @@ import com.nagiurrrr.warawa.data.WarawaState
 import com.nagiurrrr.warawa.data.resolveScene
 import com.nagiurrrr.warawa.data.skyAt
 import com.nagiurrrr.warawa.topic.TopicPicker
+import com.nagiurrrr.warawa.topic.TopicRequest
+import com.nagiurrrr.warawa.topic.Weather
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDateTime
@@ -91,5 +94,35 @@ class RulesTest {
     fun refillLeavesOutTopicsAlreadyShown() {
         val state = WarawaState(history = listOf(HistoryEntry("old", at = 0)))
         assertEquals(listOf(Topic("new")), TopicPicker.refill(state, listOf(Topic("new"), Topic("old"))).queue)
+    }
+
+    @Test
+    fun asksEverySixHoursOrHourlyWhenLow() {
+        val now = at(12)
+        val hour = 60 * 60 * 1000L
+        fun ask(topics: Int, hoursAgo: Int) =
+            Warawa.shouldAsk(WarawaState(askTask = "t", askToken = "k", askedAt = now - hoursAgo * hour, queue = List(topics) { Topic("$it") }), now)
+        assertFalse(ask(5, 5))
+        assertTrue(ask(5, 6))
+        assertFalse(ask(4, 0))
+        assertTrue(ask(4, 1))
+        assertFalse(Warawa.shouldAsk(WarawaState(), now))
+    }
+
+    @Test
+    fun weatherIsOneLineADayWithoutThePlace() {
+        val raw = """{"latitude":35.7,"longitude":139.7,"daily":{"time":["2026-12-31","2027-01-01"],"weather_code":[63,0],
+            "temperature_2m_max":[7.4,9.0],"temperature_2m_min":[0.6,-1.2],"precipitation_probability_max":[80,null],
+            "precipitation_sum":[45.2,0.0],"wind_gusts_10m_max":[27.8,6.0]}}"""
+        val lines = "2026-12-31：雨、最高7℃、最低1℃、降水確率80%、降水量45mm、最大瞬間風速28m/s\n" +
+            "2027-01-01：晴れ、最高9℃、最低-1℃、降水量0mm、最大瞬間風速6m/s"
+        assertEquals(lines, Weather.describe(raw))
+        assertEquals("latitude=35.7&longitude=139.7", Weather.place(35.6812, 139.6503))
+    }
+
+    @Test
+    fun requestCarriesTheWeatherOnlyWhenThereIsSome() {
+        assertEquals("{}", TopicRequest.body(null))
+        assertEquals("""{"text":"持ち主のいる所の天気予報\n晴れ"}""", TopicRequest.body("晴れ"))
     }
 }

@@ -70,6 +70,13 @@ Claude アプリがあればアプリで、なければブラウザで開く。�
 
 ![話題の流れ](img/topic-flow.png)
 
-Claude が考えた話題を GitHub の [claude/topics ブランチ](https://github.com/nagiurrrr/warawa-window/tree/claude/topics) に置いていて、アプリは1時間ごとに取りに行く。アプリ画面で定期タスクの URL とトークンを貼っておくと、残りが5件を切った時に、アプリから Claude に続きを頼む。
+話題を考えるのは、クラウドで動く Claude。アプリが6時間ごとに、いまいる所の天気を添えて頼む。残りが5件を切った時は、それを待たずに頼む。
 
-![話題が届くまで。Claude Duet が好きなものを GitHub に書き、Claude の定期タスクがそれを読んで話題を置き、わらわウィンドウが取りに行って吹き出しに出す。残りが5件を切ったら続きを頼む](img/topic-sequence.png)
+![話題が届くまで。アプリが今いる場所の天気を Open-Meteo で調べ、天気を添えてクラウドの Claude に頼む。Claude は好きなものを読んで話題を10件書き、GitHub に置く。アプリがそれを取りに行き、吹き出しに出す](img/topic-sequence.png)
+
+- **始めるには**：アプリの「Claudeに話題を頼む」に、話題を書く Claude の URL とトークンを貼る。
+- **天気も話してもらうには**：アプリの「天気の話」で位置を教え、続けて「常に許可」にする。許可しなければ、天気抜きで話す。
+- **位置の行き先**：10km ほどの粗さに丸めて、天気を尋ねる Open-Meteo にだけ送る。Claude に渡すのは天気だけ。ただし話題は公開の場所に置くので、天気の話から大まかな地域を推し量られることはある。
+- **警報の代わりにはならない**：話題が届くまでに間が空く。台風や大雨の時は、気象庁の発表を見る。
+
+話題と、題材にする好きなものの一覧は、GitHub の [claude/topics ブランチ](https://github.com/nagiurrrr/warawa-window/tree/claude/topics) にある。好きなものは Claude Duet が聞き取って更新する。

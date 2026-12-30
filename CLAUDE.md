@@ -17,7 +17,8 @@
 - 定期処理：WorkManager の `PeriodicWorkRequest`（15分周期、一意名 `warawa-tick`）。
 - 一時的な気分の終了：AlarmManager の `setAndAllowWhileIdle`（正確さは不要。正確なアラームの権限は取らない）。
 - 保存：DataStore（Preferences）。状態全体を `WarawaState` の JSON 1件として保存する。
-- 話題の取得：GitHub に置いた JSON を `HttpURLConnection` で読む。JSON は kotlinx.serialization。
+- 話題の取得：GitHub に置いた JSON を `HttpURLConnection` で読む。天気は Open-Meteo（鍵は不要）。JSON は kotlinx.serialization。
+- 位置：Android 標準の `LocationManager`。Google Play services は使わない。
 
 ## コードの地図
 
@@ -29,7 +30,8 @@
   - `data/StateStore.kt`：DataStore への読み書き。
   - `topic/TopicPicker.kt`：次の話題の選択と履歴への記録。
   - `topic/TopicFeed.kt`：Claude が考えた話題の取得。
-  - `topic/TopicRequest.kt`：定期タスクを呼び起こして話題を頼む。
+  - `topic/TopicRequest.kt`：クラウドの Claude Code を呼び起こして、天気を添えて話題を頼む。
+  - `topic/Weather.kt`：おおよその位置の取得、天気予報の取得と文章化。
   - `topic/ClaudeChat.kt`：話題を入れた Claude の新しいチャットを開く Intent。
   - `widget/WidgetRenderer.kt`：サイズ別 RemoteViews の組み立て。
   - `widget/BubbleImage.kt`：吹き出しの画像を描く。
@@ -121,12 +123,15 @@
 
 ### Claude が考えた話題
 
-- 持ち主のサブスクリプションで動く Claude Code の定期タスクが話題を書き、ブランチ `claude/topics` の `topics.json` に置く。APK に API キーは入れない。
-- `claude/topics` は main と履歴を共有しない。`topics.json`（新しいものが先頭、最大40件）、題材にする好きなもの `LIKES.md`（持ち主が Claude Duet で更新する）、タスクが従う指示 `PROMPT.md` を置く。題材を変えるときは `LIKES.md`、人物像・形式を変えるときは `PROMPT.md` を直す。
+- 持ち主のサブスクリプションで動くクラウドの Claude Code（Routine「わらわウィンドウの話題を足す」）が話題を書き、ブランチ `claude/topics` の `topics.json` に置く。APK に API キーは入れない。
+- `claude/topics` は main と履歴を共有しない。`topics.json`（新しいものが先頭、最大40件）、題材にする好きなもの `LIKES.md`（持ち主が Claude Duet で更新する）、Routine が従う指示 `PROMPT.md` を置く。題材を変えるときは `LIKES.md`、人物像・形式を変えるときは `PROMPT.md` を直す。
 - `tick` のたび、前回の取得から1時間以上経っていれば raw.githubusercontent.com から取得し、履歴にないものだけで待ち行列を作り直す。
 - 取得に失敗したら何も表示せず、待ち行列をそのまま使い、次の `tick` でまた試す。
 - リポジトリは公開なので、話題に持ち主個人のことを書かない。
-- 待ち行列が5件を切ったら（`talk` と `tick` で判定）、`AskWorker` がまず取得し直し、それでも足りなければ定期タスクの API トリガー（`/fire`）を呼ぶ。1時間に1回まで。失敗しても自動で再送しない（成功のたびに新しい実行が始まるため）。成功したら7分後に `FetchWorker` が取得する。
+- 前に頼んでから6時間経つか、待ち行列が5件を切ったら（この場合も1時間に1回まで）、`AskWorker` がまず取得し直し、それでもまだ頼む時なら Routine の API トリガー（`/fire`）を呼ぶ。判定は `Warawa.shouldAsk` で、`talk` と `tick` のたびに行う。失敗しても自動で再送しない（成功のたびに新しい実行が始まるため）。成功したら7分後に `FetchWorker` が取得する。
+- Routine は時計では動かさず、アプリの API トリガーだけで動かす。Routine を消すと、URL とトークンが使えなくなる。
+- 頼む直前に天気を取り、`/fire` の `text` に今日と明日の予報を1日1行で添える。`text` は Routine に `<routine-fire-payload>` として届き、Routine の指示文で「使う」と書いておかないと読まれない。
+- 位置は `ACCESS_COARSE_LOCATION`（裏で動くので「常に許可」も要る）で取り、小数第1位（約10km）に丸める。取れない時は最後に分かった位置を使う。送り先は Open-Meteo だけで、Claude・GitHub・ログには出さない。位置も天気も取れなければ、天気なしで頼む。
 - 呼び出しに使うタスク ID とトークンは、持ち主がアプリ画面で貼り、端末内の `WarawaState` だけに置く。リポジトリ・ログ・画面に出さない。未設定ならこの機能は動かない。
 
 ## アプリ画面
@@ -135,7 +140,8 @@
 - 吹き出し：ウィジェットと同じ文・書体・空ごとの色で、上向きのしっぽを付ける。背景が濃いので色は透かさない。
 - [話して]（吹き出しのタップと同じ）と [撫でる]（本体タップと同じ）。
 - 状態：Claude が考えた話題の残り件数と取得した日時、次の話題までの分数。
-- 話題が尽きそうな時：定期タスクの URL とトークンを1つの欄に続けて貼って保存する。保存後は、最後に頼んだ結果と [トークンを消す] だけを出す。
+- Claudeに話題を頼む：Routine の URL とトークンを1つの欄に続けて貼って保存する。保存後は、最後に頼んだ結果と [トークンを消す] だけを出す。
+- 天気の話：[位置を教える] →［「常に許可」にする］の2段階で許可を取る。そろったら、最後に見た天気と日時を出す。
 - 気分を試すボタン：押すとその気分が1分間、ウィジェットとプレビューの両方に出る。
 - 話題の履歴：新しい順、日時とタグつき。触れると、その話題で Claude の新しいチャットを開く。
 
@@ -153,4 +159,4 @@
 - drawable は名前で引く（`getIdentifier`）。そのためリソースの縮小（`isShrinkResources`）は使わない。
 - 文言はすべてわらわの口調で書く（一人称「わらわ」、相手は「そなた」、敬語は使わない）。
 - 動作確認は、CI が作った APK を実機に入れて行う。
-- 気分の優先順位・時刻の境目・話題の選び方は `app/src/test/` の `RulesTest` で守る。これらの規則を変えるときは、テストも合わせて直す。
+- 気分の優先順位・時刻の境目・話題の選び方・話題を頼む間隔・天気の文は `app/src/test/` の `RulesTest` で守る。これらの規則を変えるときは、テストも合わせて直す。

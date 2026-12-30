@@ -50,10 +50,14 @@ data class WarawaState(
     val lastInteraction: Long = 0,
     /** When the topic feed was last read successfully. */
     val fetchedAt: Long = 0,
-    /** The scheduled task to ask for more topics and its token, pasted in the app. Never show or log the token. */
+    /** The cloud task to ask for more topics and its token, pasted in the app. Never show or log the token. */
     val askTask: String? = null,
     val askToken: String? = null,
     /** When more topics were last asked for, and the HTTP status that came back (0: unreachable). */
     val askedAt: Long = 0,
     val askStatus: Int = 0,
+    /** Where the phone last was (rounded to about 10 km; used when it cannot tell), and the forecast last sent to Claude. */
+    val place: String? = null,
+    val weather: String? = null,
+    val weatherAt: Long = 0,
 )

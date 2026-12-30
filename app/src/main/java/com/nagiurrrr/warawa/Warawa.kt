@@ -10,6 +10,7 @@ import com.nagiurrrr.warawa.data.resolveScene
 import com.nagiurrrr.warawa.topic.TopicFeed
 import com.nagiurrrr.warawa.topic.TopicPicker
 import com.nagiurrrr.warawa.topic.TopicRequest
+import com.nagiurrrr.warawa.topic.Weather
 import com.nagiurrrr.warawa.widget.WidgetRenderer
 import com.nagiurrrr.warawa.work.Schedules
 import kotlin.random.Random
@@ -17,7 +18,8 @@ import kotlin.random.Random
 /** 8 minutes plus the alarm's slack (it may come up to 75% late): about every 10 minutes. */
 const val TOPIC_EVERY_MS = 8 * 60 * 1000L
 private const val FETCH_EVERY_MS = 60 * 60 * 1000L
-private const val ASK_EVERY_MS = 60 * 60 * 1000L
+private const val ASK_EVERY_MS = 6 * 60 * 60 * 1000L
+private const val ASK_AGAIN_MS = 60 * 60 * 1000L
 private const val ASK_BELOW = 5
 private const val TEST_MS = 60_000L
 
@@ -75,20 +77,34 @@ object Warawa {
         StateStore.update(context) { TopicPicker.refill(it, feed).copy(fetchedAt = System.currentTimeMillis()) }
     }
 
-    /** Running low: look at the feed first, and ask Claude for more only if that was not enough. */
+    /** Looks at the feed first, then asks Claude for more, with the weather, if they are still due. */
     suspend fun askForTopics(context: Context) {
         fetchTopics(context)
         val now = System.currentTimeMillis()
         val state = StateStore.read(context)
         if (!shouldAsk(state, now)) return
         StateStore.update(context) { it.copy(askedAt = now, askStatus = 0) }
-        val status = TopicRequest.send(state.askTask!!, state.askToken!!)
+        val status = TopicRequest.send(state.askTask!!, state.askToken!!, weather(context))
         StateStore.update(context) { it.copy(askStatus = status) }
         if (status == 200) Schedules.fetchLater(context)
     }
 
-    private fun shouldAsk(s: WarawaState, now: Long): Boolean =
-        s.askTask != null && s.askToken != null && s.queue.size < ASK_BELOW && now - s.askedAt >= ASK_EVERY_MS
+    /** The forecast where the phone is, or was last known to be. Null without either: Claude then writes without it. */
+    private suspend fun weather(context: Context): String? {
+        if (Weather.access(context) == Weather.Access.NONE) return null
+        val place = Weather.locate(context) ?: StateStore.read(context).place ?: return null
+        val weather = Weather.fetch(place)
+        StateStore.update(context) {
+            if (weather == null) it.copy(place = place)
+            else it.copy(place = place, weather = weather, weatherAt = System.currentTimeMillis())
+        }
+        return weather
+    }
+
+    /** Every 6 hours, or sooner (but at most hourly) when topics run low. */
+    fun shouldAsk(s: WarawaState, now: Long): Boolean =
+        s.askTask != null && s.askToken != null &&
+            now - s.askedAt >= if (s.queue.size < ASK_BELOW) ASK_AGAIN_MS else ASK_EVERY_MS
 
     /** Called when a temporary mood ends: chain into doya / aburaage if a topic asked for it. */
     suspend fun onMoodEnd(context: Context) {

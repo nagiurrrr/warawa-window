@@ -147,39 +147,61 @@ def topic_figure(path):
     # generation note
     d.rounded_rectangle((tx, y + 330, W - 40, y + 410), 18, outline=LINE, width=3)
     d.text((tx + 20, y + 344), "Claudeが考えた話題の届き方", fill=INK, font=font(18, True))
-    d.text((tx + 20, y + 376), "定期タスクがGitHubに置き、アプリが1時間ごとに取りに行く", fill=MUTE, font=font(17))
+    d.text((tx + 20, y + 376), "クラウドのClaudeがGitHubに置き、アプリが1時間ごとに取りに行く", fill=MUTE, font=font(17))
     img.save(path)
 
 
 def sequence_figure(path):
-    W, H = 1360, 900
-    img = Image.new("RGB", (W, H), PAGE); d = ImageDraw.Draw(img)
-    d.text((40, 24), "Claudeが考えた話題が届くまで", fill=INK, font=font(34, True))
-    duet, hub, task, app = 170, 510, 850, 1190
-    for x, name, sub, fill, ink in ((duet, "Claude Duet", "好きなものを聞く", "#E8E3F4", INK), (hub, "GitHub", "claude/topics ブランチ", "#E8E3F4", INK),
-                                    (task, "Claudeの定期タスク", "話題を考える", "#E8E3F4", INK), (app, "わらわウィンドウ", "話題を話す", RED, "#FFFFFF")):
-        for y in range(190, H - 30, 16): d.line((x, y, x, y + 8), fill=LINE, width=3)
-        box(d, x - 130, 100, 260, 86, name, fill, ink=ink, sub=sub)
+    """How Claude's topics arrive. Drawn at twice its size, in the app's own rounded font."""
+    k, W, INDIGO = 2, 900, "#2E2656"
+    zen = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../app/src/main/res/font/zen_maru_gothic_medium.ttf")
+    zf = lambda size: ImageFont.truetype(zen, size * k)
+    claude, hub, app, sky = range(4)
+    actors = [("話題を書く係", "クラウドのClaude", INDIGO), ("GitHub", "話題の置き場", INDIGO),
+              ("わらわウィンドウ", "スマホ", RED), ("Open-Meteo", "天気予報", INDIGO)]
+    at = lambda i: W / len(actors) * (i + 0.5)
+    # (text,) heads a part, (actor, text) is done alone, (from, to, text) is sent; a leading "<" marks an answer.
+    rows = [("6時間ごと、または残り5件を切った時",),
+            (app, "今いる場所を調べる"), (app, sky, "ここの天気は？"), (sky, app, "<天気を返す"),
+            (app, claude, "天気を添えて「書いておくれ」"), (hub, claude, "<好きなものを読む"),
+            (claude, "話題を10件書く"), (claude, hub, "話題を置く"),
+            ("数分後と、1時間ごと",),
+            (app, hub, "新しい話題は？"), (hub, app, "<話題を渡す"), (app, "吹き出しに出す")]
+    heights = {1: 78, 2: 60, 3: 58}
+    H = 150 + sum(heights[len(r)] for r in rows) + 20
+    img = Image.new("RGB", (W * k, H * k), "#FBF8FF"); d = ImageDraw.Draw(img)
 
-    def label(x, y, text, sub):
-        for dy, t, f, color in ((-44, text, font(20, True), INK), (-18, sub, font(17), MUTE)):
-            half = d.textlength(t, font=f) / 2 + 6
-            d.rectangle((x - half, y + dy - 13, x + half, y + dy + 12), fill=PAGE)
-            d.text((x, y + dy), t, fill=color, font=f, anchor="mm")
+    def words(x, y, text, size, fill=INDIGO, anchor="mm"):
+        d.text((x * k, y * k), text, fill=fill, font=zf(size), anchor=anchor)
 
-    def send(x0, x1, y, text, sub, at=None):
-        label(at or (x0 + x1) / 2, y, text, sub)
-        arrow(d, x0, y, x1, y)
+    def panel(x0, y0, x1, y1, fill, outline=None):
+        d.rounded_rectangle((x0 * k, y0 * k, x1 * k, y1 * k), 11 * k, fill=fill, outline=outline, width=2 * k)
 
-    send(duet, hub, 270, "① 好きなものを書く", "LIKES.md")
-    send(hub, task, 350, "② 好きなものを読む", "LIKES.md")
-    box(d, task - 130, 380, 260, 70, "③ 話題を5件考える", CARD)
-    send(task, hub, 520, "④ 話題を置く", "topics.json")
-    send(hub, app, 610, "⑤ 話題を取りに行く", "1時間ごと", at=(hub + task) / 2)
-    box(d, app - 130, 640, 260, 70, "⑥ 吹き出しに出す", CARD, sub="約10分ごと、またはタップ")
-    send(app, task, 790, "⑦ 続きを頼む", "残りが5件を切ったら")
-    d.rectangle((task - 44, 808, task + 44, 836), fill=PAGE)
-    d.text((task, 822), "②へ戻る", fill=RED, font=font(18, True), anchor="mm")
+    words(28, 34, "Claudeが考えた話題が届くまで", 27, anchor="lm")
+    for i, (name, sub, fill) in enumerate(actors):
+        d.line((at(i) * k, 120 * k, at(i) * k, (H - 12) * k), fill="#C3BBDC", width=2 * k)
+        panel(at(i) - 98, 66, at(i) + 98, 126, fill)
+        words(at(i), 86, name, 19, "#FFFFFF"); words(at(i), 110, sub, 14, "#FFFFFF")
+    y = 150
+    for row in rows:
+        text = row[-1].lstrip("<")
+        if len(row) == 1:
+            panel(20, y + 12, W - 20, y + 56, "#E8E3F4"); words(38, y + 34, text, 20, anchor="lm")
+        elif len(row) == 2:
+            panel(at(row[0]) - 100, y, at(row[0]) + 100, y + 42, "#FFFFFF", "#8D83B5"); words(at(row[0]), y + 21, text, 18)
+        else:
+            x0, x1 = at(row[0]), at(row[1]); way = 1 if x1 > x0 else -1; mid = (x0 + x1) / 2
+            half = d.textlength(text, font=zf(19)) / k / 2 + 6
+            d.rectangle(((mid - half) * k, y * k, (mid + half) * k, (y + 26) * k), fill="#FBF8FF")
+            words(mid, y + 14, text, 19)
+            line, end = y + 36, x1 - way * 10
+            if row[-1].startswith("<"):
+                for n in range(0, int(abs(end - x0)), 14):
+                    d.line(((x0 + way * n) * k, line * k, (x0 + way * min(n + 8, abs(end - x0))) * k, line * k), fill=INDIGO, width=3 * k)
+            else:
+                d.line((x0 * k, line * k, end * k, line * k), fill=INDIGO, width=3 * k)
+            d.polygon([((x1 - way * 2) * k, line * k), ((x1 - way * 15) * k, (line - 8) * k), ((x1 - way * 15) * k, (line + 8) * k)], fill=INDIGO)
+        y += heights[len(row)]
     img.save(path)
 
 
