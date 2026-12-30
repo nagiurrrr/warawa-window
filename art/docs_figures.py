@@ -1,4 +1,4 @@
-"""Figures for the human guide (docs/guide.md): layers, moods, topic flow.
+"""Figures for the human guide (docs/guide.md): layers, moods, topic flow, topic sequence.
 Run: python art/docs_figures.py docs/img"""
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -152,9 +152,42 @@ def topic_figure(path):
     img.save(path)
 
 
+def sequence_figure(path):
+    W, H = 1360, 900
+    img = Image.new("RGB", (W, H), PAGE); d = ImageDraw.Draw(img)
+    d.text((40, 24), "Claudeが考えた話題が届くまで", fill=INK, font=font(34, True))
+    duet, hub, task, app = 170, 510, 850, 1190
+    for x, name, sub, fill, ink in ((duet, "Claude Duet", "好きなものを聞く", "#E8E3F4", INK), (hub, "GitHub", "claude/topics ブランチ", "#E8E3F4", INK),
+                                    (task, "Claudeの定期タスク", "話題を考える", "#E8E3F4", INK), (app, "わらわウィンドウ", "話題を話す", RED, "#FFFFFF")):
+        for y in range(190, H - 30, 16): d.line((x, y, x, y + 8), fill=LINE, width=3)
+        box(d, x - 130, 100, 260, 86, name, fill, ink=ink, sub=sub)
+
+    def label(x, y, text, sub):
+        for dy, t, f, color in ((-44, text, font(20, True), INK), (-18, sub, font(17), MUTE)):
+            half = d.textlength(t, font=f) / 2 + 6
+            d.rectangle((x - half, y + dy - 13, x + half, y + dy + 12), fill=PAGE)
+            d.text((x, y + dy), t, fill=color, font=f, anchor="mm")
+
+    def send(x0, x1, y, text, sub, at=None):
+        label(at or (x0 + x1) / 2, y, text, sub)
+        arrow(d, x0, y, x1, y)
+
+    send(duet, hub, 270, "① 好きなものを書く", "LIKES.md")
+    send(hub, task, 350, "② 好きなものを読む", "LIKES.md")
+    box(d, task - 130, 380, 260, 70, "③ 話題を5件考える", CARD)
+    send(task, hub, 520, "④ 話題を置く", "topics.json")
+    send(hub, app, 610, "⑤ 話題を取りに行く", "1時間ごと", at=(hub + task) / 2)
+    box(d, app - 130, 640, 260, 70, "⑥ 吹き出しに出す", CARD, sub="約10分ごと、またはタップ")
+    send(app, task, 790, "⑦ 続きを頼む", "残りが5件を切ったら")
+    d.rectangle((task - 44, 808, task + 44, 836), fill=PAGE)
+    d.text((task, 822), "②へ戻る", fill=RED, font=font(18, True), anchor="mm")
+    img.save(path)
+
+
 if __name__ == "__main__":
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     layers_figure(os.path.join(out, "layers.png"))
     moods_figure(os.path.join(out, "moods.png"))
     topic_figure(os.path.join(out, "topic-flow.png"))
+    sequence_figure(os.path.join(out, "topic-sequence.png"))
     print("ok")
