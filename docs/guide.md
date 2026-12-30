@@ -62,12 +62,6 @@ Claude アプリがあればアプリで、なければブラウザで開く。�
 
 ![4枚の重ね方](img/layers.png)
 
-### 話題の出どころ
-
-![話題の流れ](img/topic-flow.png)
-
-内蔵の話題は14件。これとは別に、Claude が考えた話題を GitHub の [claude/topics ブランチ](https://github.com/nagiurrrr/warawa-window/tree/claude/topics) に置いていて、アプリは1時間ごとに見に行き、そちらを先に話す。アプリ画面で定期タスクの URL とトークンを貼っておくと、残りが5件を切った時に、アプリから Claude に続きを頼む。
-
 ### レイアウトの寸法
 
 ![ウィジェットのレイアウト](img/widget-layout.png)
@@ -80,3 +74,11 @@ Claude アプリがあればアプリで、なければブラウザで開く。�
    - 紹介の図：`python art/promo_figures.py docs/img`
    - しくみの図：`python art/docs_figures.py docs/img`
    - レイアウトの寸法：`python art/layout_figure.py docs/img/widget-layout.png`
+
+### 話題の出どころ
+
+![話題の流れ](img/topic-flow.png)
+
+内蔵の話題は14件。これとは別に、Claude が考えた話題を GitHub の [claude/topics ブランチ](https://github.com/nagiurrrr/warawa-window/tree/claude/topics) に置いていて、アプリは1時間ごとに見に行き、そちらを先に話す。アプリ画面で定期タスクの URL とトークンを貼っておくと、残りが5件を切った時に、アプリから Claude に続きを頼む。
+
+![話題が届くまで。Claude Duet が好きなものを GitHub に書き、Claude の定期タスクがそれを読んで話題を置き、わらわウィンドウが取りに行って吹き出しに出す。残りが5件を切ったら続きを頼む](img/topic-sequence.png)
