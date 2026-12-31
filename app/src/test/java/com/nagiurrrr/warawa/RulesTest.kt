@@ -20,6 +20,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 import java.time.LocalDateTime
+import java.time.MonthDay
 import java.time.ZoneId
 
 /** The rules of time and order, which take hours to notice on a real phone. */
@@ -87,6 +88,17 @@ class RulesTest {
     }
 
     @Test
+    fun topicOfTheDayComesFirstOnceAndOnNoOtherDay() {
+        val now = at(12) // December 30
+        val topics = listOf(Topic("other", on = "01-01"), Topic("a"), Topic("today", on = "12-30"))
+        val state = WarawaState(queue = listOf(Topic("q")))
+        val (first, rest) = TopicPicker.next(state, topics, now, zone)
+        assertEquals("today", first.text)
+        assertEquals("q", TopicPicker.next(TopicPicker.show(rest, first, now), topics, now, zone).first.text)
+        assertEquals("a", TopicPicker.next(WarawaState(), topics, now - day, zone).first.text)
+    }
+
+    @Test
     fun repeatsABuiltinButNeverTheCurrentOneWhenAllAreRecent() {
         val now = at(12)
         val builtin = listOf(Topic("a"), Topic("b"))
@@ -104,7 +116,8 @@ class RulesTest {
     @Test
     fun shippedJsonIsCompleteAndEveryFrameIsDrawn() {
         val topics = AppAssets.json.decodeFromString(ListSerializer(Topic.serializer()), File("src/main/assets/topics.json").readText())
-        assertTrue(topics.size > 1)
+        assertTrue(topics.count { it.on == null } > 1)
+        topics.mapNotNull { it.on }.forEach { MonthDay.parse("--$it") }
 
         val shipped = AppAssets.json.decodeFromString(Lines.serializer(), File("src/main/assets/lines.json").readText())
         assertTrue(listOf(shipped.tereru, shipped.fufun, shipped.utouto, shipped.sune).all { it.isNotEmpty() })

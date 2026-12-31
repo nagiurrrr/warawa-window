@@ -2,9 +2,12 @@ package com.nagiurrrr.warawa.data
 
 import kotlinx.serialization.Serializable
 
-/** A topic わらわ brings up: one or two short sentences, with tags such as "doya" or "food". */
+/**
+ * A topic わらわ brings up: one or two short sentences, with tags such as "doya" or "food".
+ * A built-in one with [on] ("MM-dd") is for that day of the year only.
+ */
 @Serializable
-data class Topic(val text: String, val tags: List<String> = emptyList())
+data class Topic(val text: String, val tags: List<String> = emptyList(), val on: String? = null)
 
 @Serializable
 data class HistoryEntry(val text: String, val tags: List<String> = emptyList(), val at: Long)
