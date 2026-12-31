@@ -4,4 +4,4 @@
 
 - `topics.json`：話題。新しいものが先頭で、最大40件。
 - `LIKES.md`：話題の題材にする好きなもの。
-- `PROMPT.md`：話題を足す Claude Code の定期タスクが従う指示。
+- `PROMPT.md`：アプリから頼まれたクラウドの Claude が、話題を足す時に従う指示。
