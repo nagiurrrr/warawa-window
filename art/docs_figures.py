@@ -165,7 +165,7 @@ def sequence_figure(path):
             (app, "今いる場所を調べる"), (app, sky, "例：ここの天気は？"), (sky, app, "<例：天気を返す"),
             (app, claude, "天気などを添えて「書いておくれ」"), (hub, claude, "<好きなものを読む"),
             (claude, "話題を10件書く"), (claude, hub, "話題を置く"),
-            ("数分後と、1時間ごと",),
+            ("1時間ごと",),
             (app, hub, "新しい話題は？"), (hub, app, "<話題を渡す"), (app, "吹き出しに出す")]
     heights = {1: 78, 2: 60, 3: 58}
     H = 150 + sum(heights[len(r)] for r in rows) + 20
