@@ -153,15 +153,17 @@ def topic_figure(path):
 
 def sequence_figure(path):
     """How Claude's topics arrive. Drawn at twice its size, in the app's own rounded font."""
-    k, W, INDIGO = 2, 900, "#2E2656"
+    k, W, INDIGO = 2, 1125, "#2E2656"
     zen = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../app/src/main/res/font/zen_maru_gothic_medium.ttf")
     zf = lambda size: ImageFont.truetype(zen, size * k)
-    claude, hub, app, sky = range(4)
-    actors = [("話題を書く係", "クラウドのClaude", INDIGO), ("GitHub", "話題の置き場", INDIGO),
+    duet, claude, hub, app, sky = range(5)
+    actors = [("Claude Duet", "好きなものを聞く係", INDIGO), ("話題を書く係", "クラウドのClaude", INDIGO), ("GitHub", "話題の置き場", INDIGO),
               ("わらわウィンドウ", "スマホ", RED), ("外部API", "例：天気予報", INDIGO)]
     at = lambda i: W / len(actors) * (i + 0.5)
     # (text,) heads a part, (actor, text) is done alone, (from, to, text) is sent; a leading "<" marks an answer.
-    rows = [("6時間ごと、または残り5件を切った時",),
+    rows = [("好きなものを話した時",),
+            (duet, "好きなものを聞き取る"), (duet, hub, "好きなものの一覧を更新する"),
+            ("6時間ごと、または残り5件を切った時",),
             (app, "今いる場所を調べる"), (app, sky, "例：ここの天気は？"), (sky, app, "<例：天気を返す"),
             (app, claude, "天気などを添えて「書いておくれ」"), (hub, claude, "<好きなものを読む"),
             (claude, "話題を10件書く"), (claude, hub, "話題を置く"),
