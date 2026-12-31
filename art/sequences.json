@@ -1,14 +1,4 @@
 {
-  "layers": [
-    "warawa_bg_<sky>",
-    "tail",
-    "warawa_body",
-    "face"
-  ],
-  "viewport": [
-    140,
-    128
-  ],
   "moods": {
     "futsuu": {
       "face": [

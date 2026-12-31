@@ -159,7 +159,7 @@ def main(root):
                 open(os.path.join(sv, uniq[key] + ".svg"), "w").write(svg([bg, record(lambda c: draw.tail(c, tail_angles[0])), body, paths]))
             face_names.append(uniq[key])
         seqs[mood] = {"face": face_names, "faceIntervalMs": 500, "tail": tail_names, "tailIntervalMs": 1500}
-    json.dump({"layers": ["warawa_bg_<sky>", "tail", "warawa_body", "face"], "viewport": [VIEW_W, VIEW_H], "moods": seqs},
+    json.dump({"moods": seqs},
               open(os.path.join(root, "art/sequences.json"), "w"), ensure_ascii=False, indent=2)
     print(len(os.listdir(dr)), "drawables")
 
