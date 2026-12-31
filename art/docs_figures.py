@@ -151,14 +151,48 @@ def topic_figure(path):
     img.save(path)
 
 
+def actor_icon(kind, color, size):
+    """A picture for one actor of the sequence figure, on a 76-unit square. Drawn large, then shrunk to smooth the edges."""
+    m = 8
+    im = Image.new("RGBA", (76 * m, 76 * m), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    z = lambda *p: [v * m for v in p]
+    if kind == "bubble":
+        d.rounded_rectangle(z(6, 12, 70, 56), 14 * m, fill=color)
+        d.polygon(z(20, 52, 40, 52, 20, 70), fill=color)
+        for x in (24, 38, 52): d.ellipse(z(x - 4, 30, x + 4, 38), fill="#FFFFFF")
+    elif kind == "cloud":
+        d.rounded_rectangle(z(4, 38, 72, 64), 13 * m, fill=color)
+        d.ellipse(z(12, 24, 42, 54), fill=color); d.ellipse(z(27, 12, 63, 48), fill=color)
+    elif kind == "store":
+        d.rectangle(z(12, 17, 64, 61), fill=color)
+        d.ellipse(z(12, 50, 64, 72), fill=color); d.ellipse(z(12, 6, 64, 28), fill=color)
+        for y in (6, 21, 36): d.arc(z(12, y, 64, y + 22), 0, 180, fill="#FFFFFF", width=3 * m)
+    elif kind == "phone":
+        d.rounded_rectangle(z(15, 0, 61, 76), 9 * m, fill=color)
+        face = Image.new("RGBA", (38 * m, 60 * m), SKY)
+        pic = Image.new("RGBA", layer(lambda c: None).size)
+        for fn in (lambda c: draw.tail(c, 4), draw.body, lambda c: draw.head(c, dict(eyes="open", mouth="tiny"))): pic.alpha_composite(layer(fn))
+        pic = pic.crop(pic.getbbox())
+        h = 46 * m; pic = pic.resize((pic.size[0] * h // pic.size[1], h), Image.LANCZOS)
+        face.paste(pic, ((face.size[0] - pic.size[0]) // 2, face.size[1] - h), pic)
+        im.alpha_composite(rounded(face, 4 * m), (19 * m, 6 * m))
+        d.rounded_rectangle(z(31, 70, 45, 72), m, fill="#FFFFFF")
+    elif kind == "plug":
+        for x in (26, 44): d.rounded_rectangle(z(x, 6, x + 6, 30), 3 * m, fill=color)
+        d.rounded_rectangle(z(16, 24, 60, 34), 4 * m, fill=color)
+        d.pieslice(z(19, 10, 57, 58), 0, 180, fill=color)
+        d.rectangle(z(35, 54, 41, 74), fill=color)
+    return im.resize((size, size), Image.LANCZOS)
+
+
 def sequence_figure(path):
     """How Claude's topics arrive. Drawn at twice its size, in the app's own rounded font."""
     k, W, INDIGO = 2, 1125, "#2E2656"
     zen = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../app/src/main/res/font/zen_maru_gothic_medium.ttf")
     zf = lambda size: ImageFont.truetype(zen, size * k)
     duet, claude, hub, app, sky = range(5)
-    actors = [("Claude Duet", "好きなものを聞く係", INDIGO), ("話題を書く係", "クラウドのClaude", INDIGO), ("GitHub", "話題の置き場", INDIGO),
-              ("わらわウィンドウ", "スマホ", RED), ("外部API", "例：天気予報", INDIGO)]
+    actors = [("Claude Duet", "好きなものを聞く係", INDIGO, "bubble"), ("話題を書く係", "クラウドのClaude", INDIGO, "cloud"),
+              ("GitHub", "話題の置き場", INDIGO, "store"), ("わらわウィンドウ", "スマホ", RED, "phone"), ("外部API", "例：天気予報", INDIGO, "plug")]
     at = lambda i: W / len(actors) * (i + 0.5)
     # (text,) heads a part, (actor, text) is done alone, (from, to, text) is sent; a leading "<" marks an answer.
     rows = [("好きなものを話した時",),
@@ -170,7 +204,7 @@ def sequence_figure(path):
             ("1時間ごと",),
             (app, hub, "新しい話題は？"), (hub, app, "<話題を渡す"), (app, "吹き出しに出す")]
     heights = {1: 78, 2: 60, 3: 58}
-    H = 150 + sum(heights[len(r)] for r in rows) + 20
+    H = 230 + sum(heights[len(r)] for r in rows) + 20
     img = Image.new("RGB", (W * k, H * k), "#FBF8FF"); d = ImageDraw.Draw(img)
 
     def words(x, y, text, size, fill=INDIGO, anchor="mm"):
@@ -180,11 +214,12 @@ def sequence_figure(path):
         d.rounded_rectangle((x0 * k, y0 * k, x1 * k, y1 * k), 11 * k, fill=fill, outline=outline, width=2 * k)
 
     words(28, 34, "Claudeが考えた話題が届くまで", 27, anchor="lm")
-    for i, (name, sub, fill) in enumerate(actors):
-        d.line((at(i) * k, 120 * k, at(i) * k, (H - 12) * k), fill="#C3BBDC", width=2 * k)
-        panel(at(i) - 98, 66, at(i) + 98, 126, fill)
-        words(at(i), 86, name, 19, "#FFFFFF"); words(at(i), 110, sub, 14, "#FFFFFF")
-    y = 150
+    for i, (name, sub, fill, icon) in enumerate(actors):
+        d.line((at(i) * k, 200 * k, at(i) * k, (H - 12) * k), fill="#C3BBDC", width=2 * k)
+        panel(at(i) - 98, 146, at(i) + 98, 206, fill)
+        words(at(i), 166, name, 19, "#FFFFFF"); words(at(i), 190, sub, 14, "#FFFFFF")
+        pic = actor_icon(icon, fill, 76 * k); img.paste(pic, (int((at(i) - 38) * k), 62 * k), pic)
+    y = 230
     for row in rows:
         text = row[-1].lstrip("<")
         if len(row) == 1:
