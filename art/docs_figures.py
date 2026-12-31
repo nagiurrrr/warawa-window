@@ -1,6 +1,6 @@
-"""Figures for the human guide (docs/guide.md): layers, moods, topic flow, topic sequence.
+"""Figures for the human guide (docs/guide.md): layers, moods, topic sequence.
 Run: python art/docs_figures.py docs/img"""
-import math, os, sys
+import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cairocffi as cairo
 import draw
@@ -10,7 +10,7 @@ FONT_DIR = "/usr/share/fonts/opentype/noto/"
 def font(size, bold=False):
     return ImageFont.truetype(FONT_DIR + ("NotoSansCJK-Bold.ttc" if bold else "NotoSansCJK-Regular.ttc"), size, index=0)
 
-PAGE, INK, MUTE, SKY, CARD, RED, LINE = "#FFFFFF", "#2E2340", "#6B6480", "#2E2656", "#FFF8EE", "#C9353F", "#B9B2CF"
+PAGE, INK, MUTE, SKY, CARD, RED = "#FFFFFF", "#2E2340", "#6B6480", "#2E2656", "#FFF8EE", "#C9353F"
 S = 2  # pixels per scene unit in these figures
 
 
@@ -34,12 +34,6 @@ def checker(w, h, cell=12):
 def rounded(im, r=18):
     mask = Image.new("L", im.size, 0); ImageDraw.Draw(mask).rounded_rectangle((0, 0, im.size[0] - 1, im.size[1] - 1), r, fill=255)
     out = Image.new("RGBA", im.size, (0, 0, 0, 0)); out.paste(im, (0, 0), mask); return out
-
-
-def arrow(d, x0, y0, x1, y1, color=MUTE, width=4, head=12):
-    d.line((x0, y0, x1, y1), fill=color, width=width)
-    a = math.atan2(y1 - y0, x1 - x0)
-    d.polygon([(x1, y1), (x1 - head * math.cos(a - 0.45), y1 - head * math.sin(a - 0.45)), (x1 - head * math.cos(a + 0.45), y1 - head * math.sin(a + 0.45))], fill=color)
 
 
 def layers_figure(path):
@@ -105,50 +99,6 @@ def moods_figure(path):
             d.text((x + 30, by + 14), howlong, fill="#FFFFFF", font=font(16, True), anchor="lm")
     d.text((40, H - 46), "重なったときは  一時的な気分（話す・照れる・ふふん・ドヤる・食後の油揚げ） ＞ 拗ね ＞ うとうと ＞ おやつ時の油揚げ ＞ ふだん", fill=MUTE, font=font(19))
     img.convert("RGB").save(path)
-
-
-def box(d, x, y, w, h, text, fill, ink=INK, sub=None, bold=True):
-    d.rounded_rectangle((x, y, x + w, y + h), 18, fill=fill)
-    if sub:
-        d.text((x + w / 2, y + h / 2 - 14), text, fill=ink, font=font(22, bold), anchor="mm")
-        d.text((x + w / 2, y + h / 2 + 18), sub, fill=ink if ink != INK else MUTE, font=font(17), anchor="mm")
-    else:
-        d.text((x + w / 2, y + h / 2), text, fill=ink, font=font(22, bold), anchor="mm")
-
-
-def topic_figure(path):
-    W, H = 1360, 560
-    img = Image.new("RGB", (W, H), PAGE); d = ImageDraw.Draw(img)
-    d.text((40, 24), "話題が出るまで", fill=INK, font=font(34, True))
-    bw, bh, y = 230, 96, 120
-    # triggers
-    box(d, 40, y, bw, bh, "スマホを使っている間", "#E8E3F4", sub="約10分ごと")
-    box(d, 40, y + 170, bw, bh, "吹き出しをタップ", "#FBE3E4", sub="すぐに")
-    # picker
-    px = 360
-    box(d, px, y + 85, bw, bh, "次の話題を選ぶ", "#E8E3F4")
-    arrow(d, 40 + bw, y + bh / 2, px, y + 85 + 30); arrow(d, 40 + bw, y + 170 + bh / 2, px, y + 85 + bh - 30)
-    # sources
-    box(d, px, y + 290, bw, 70, "Claudeが考えた話題", "#FFF8EE", sub="まだ話していないもの")
-    top, bottom, mid = y + 85 + bh + 4, y + 286, px + bw / 2
-    arrow(d, mid - 22, top, mid - 22, bottom); arrow(d, mid + 22, bottom, mid + 22, top)
-    d.text((mid - 36, (top + bottom) / 2), "見に行く", fill=MUTE, font=font(17), anchor="rm")
-    d.text((mid + 36, (top + bottom) / 2), "1件もらう", fill=MUTE, font=font(17), anchor="lm")
-    # talking
-    tx = px + bw + 90
-    box(d, tx, y + 85, bw, bh, "話す", RED, ink="#FFFFFF", sub="20秒・吹き出しに新しい話題")
-    arrow(d, px + bw, y + 85 + bh / 2, tx, y + 85 + bh / 2)
-    # after
-    ax = tx + bw + 90
-    box(d, ax, y - 35, bw, bh, "ドヤる 10秒", "#FFF1C9", sub="タグ doya（知識の話題）")
-    box(d, ax, y + 85, bw, bh, "油揚げ 10秒", "#FFF1C9", sub="タグ food（食べ物の話題）")
-    box(d, ax, y + 205, bw, bh, "ふだん", "#E8E3F4", sub="それ以外")
-    for ty in (y - 35, y + 85, y + 205): arrow(d, tx + bw, y + 85 + bh / 2, ax, ty + bh / 2)
-    # generation note
-    d.rounded_rectangle((tx, y + 330, W - 40, y + 410), 18, outline=LINE, width=3)
-    d.text((tx + 20, y + 344), "Claudeが考えた話題の届き方", fill=INK, font=font(18, True))
-    d.text((tx + 20, y + 376), "クラウドのClaudeがGitHubに置き、アプリが1時間ごとに取りに行く", fill=MUTE, font=font(17))
-    img.save(path)
 
 
 def actor_icon(kind, color, size):
@@ -246,6 +196,5 @@ if __name__ == "__main__":
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     layers_figure(os.path.join(out, "layers.png"))
     moods_figure(os.path.join(out, "moods.png"))
-    topic_figure(os.path.join(out, "topic-flow.png"))
     sequence_figure(os.path.join(out, "topic-sequence.png"))
     print("ok")
