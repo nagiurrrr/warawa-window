@@ -1,8 +1,10 @@
 package com.nagiurrrr.warawa
 
+import com.nagiurrrr.warawa.data.AppAssets
 import com.nagiurrrr.warawa.data.HistoryEntry
 import com.nagiurrrr.warawa.data.Lines
 import com.nagiurrrr.warawa.data.Mood
+import com.nagiurrrr.warawa.data.Sequences
 import com.nagiurrrr.warawa.data.Sky
 import com.nagiurrrr.warawa.data.Topic
 import com.nagiurrrr.warawa.data.WarawaState
@@ -11,10 +13,12 @@ import com.nagiurrrr.warawa.data.skyAt
 import com.nagiurrrr.warawa.topic.TopicPicker
 import com.nagiurrrr.warawa.topic.TopicRequest
 import com.nagiurrrr.warawa.topic.Weather
+import kotlinx.serialization.builtins.ListSerializer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 import java.time.LocalDateTime
 import java.time.ZoneId
 
@@ -94,6 +98,22 @@ class RulesTest {
     fun refillLeavesOutTopicsAlreadyShown() {
         val state = WarawaState(history = listOf(HistoryEntry("old", at = 0)))
         assertEquals(listOf(Topic("new")), TopicPicker.refill(state, listOf(Topic("new"), Topic("old"))).queue)
+    }
+
+    /** The app reads these at start, so a typo in one would crash it. */
+    @Test
+    fun shippedJsonIsCompleteAndEveryFrameIsDrawn() {
+        val topics = AppAssets.json.decodeFromString(ListSerializer(Topic.serializer()), File("src/main/assets/topics.json").readText())
+        assertTrue(topics.size > 1)
+
+        val shipped = AppAssets.json.decodeFromString(Lines.serializer(), File("src/main/assets/lines.json").readText())
+        assertTrue(listOf(shipped.tereru, shipped.fufun, shipped.utouto, shipped.sune).all { it.isNotEmpty() })
+
+        val moods = AppAssets.json.decodeFromString(Sequences.serializer(), File("../art/sequences.json").readText()).moods
+        assertEquals(Mood.ALL.toSet(), moods.keys)
+        assertTrue(moods.values.all { it.face.isNotEmpty() && it.tail.isNotEmpty() })
+        val frames = moods.values.flatMap { it.face + it.tail }.toSet() + "warawa_body"
+        assertEquals(emptyList<String>(), frames.filterNot { File("src/main/res/drawable/$it.xml").exists() })
     }
 
     @Test
