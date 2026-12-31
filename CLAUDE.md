@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-わらわウィンドウ（warawa-window）を実装・保守するための指示書。人向けの説明は `docs/guide.md` にあり、このファイルとは独立している。仕様はこのファイルが正。
+わらわウィンドウ（warawa-window）を実装・保守するための指示書。人向けの説明は `docs/guide.md` にあり、このファイルとは独立している。規則とその理由はこのファイル、色・寸法・部品などの値はコードが正。コードを読めば分かる値は、ここに書き写さない。
 
 ## 概要
 
@@ -22,28 +22,13 @@
 
 ## コードの地図
 
-- `app/src/main/java/com/nagiurrrr/warawa/`
-  - `Warawa.kt`：状態を変える操作の入口（`talk` / `react` / `tick` / `onMoodEnd` / `test`）。最後に必ず `refresh` でウィジェットを描き直す。
-  - `data/Models.kt`：`Topic`、`HistoryEntry`、`MoodFrames`、`Sequences`、`Lines`、`WarawaState`。
-  - `data/Mood.kt`：気分名の定数と、状態と時刻から表示を決める `resolveScene`、時刻から空を決める `skyAt`。
-  - `data/AppAssets.kt`：assets の読み込みと、drawable 名から resource id への変換。
-  - `data/StateStore.kt`：DataStore への読み書き。
-  - `topic/TopicPicker.kt`：次の話題の選択と履歴への記録。
-  - `topic/TopicFeed.kt`：Claude が考えた話題の取得。
-  - `topic/TopicRequest.kt`：クラウドの Claude Code を呼び起こして、天気を添えて話題を頼む。
-  - `topic/Weather.kt`：おおよその位置の取得、天気予報の取得と文章化。
-  - `topic/ClaudeChat.kt`：話題を入れた Claude の新しいチャットを開く Intent。
-  - `widget/WidgetRenderer.kt`：サイズ別 RemoteViews の組み立て。
-  - `widget/BubbleImage.kt`：吹き出しの画像を描く。
-  - `widget/WarawaWidgetProvider.kt`、`widget/WidgetActionReceiver.kt`：ウィジェットの更新とタップの受け口。
-  - `work/Schedules.kt`：定期処理の登録、アラーム、`TickWorker`。
-  - `ui/MainActivity.kt`：アプリ画面。
-- `app/src/main/res/layout/`：`widget_wide.xml`、`widget_small.xml`、`widget_tall.xml`、共通の `widget_stage.xml`、フリッパーの1コマ `widget_frame.xml`。
-- `app/src/main/res/drawable/warawa_*.xml`：わらわの絵（生成物。手で編集しない）。
-- `app/src/main/res/mipmap-anydpi/ic_launcher.xml`：アプリのアイコン（アダプティブアイコン。背景は `icon_bg`、絵は `drawable/ic_launcher_foreground`）。
-- `app/src/main/assets/topics.json`：内蔵の話題。`lines.json`：気分ごとのセリフ。
-- `art/`：絵の元と書き出し（後述）。`art/sequences.json` はビルド時に Gradle タスク `copySequences` で assets にコピーされる。
-- `docs/`：人向けの資料と図。実装には使わない。図は `art/promo_figures.py`（紹介用）、`art/layout_figure.py`、`art/docs_figures.py` で描く PNG にする（共通のスキル `docs-with-diagrams` の「PNG を使わない」の例外）。
+Kotlin は `app/src/main/java/com/nagiurrrr/warawa/` にあり、各ファイルの役割はファイル名と KDoc で分かる。ここには、コードだけでは気づきにくいことを書く。
+
+- 状態を変える操作は、すべて `Warawa.kt` を通す。最後に必ず `refresh` でウィジェットを描き直す。
+- `app/src/main/res/drawable/warawa_*.xml` と `art/sequences.json` は生成物。手で編集しない（「絵」を参照）。
+- `art/sequences.json` は、ビルド時に Gradle タスク `copySequences` で assets にコピーされる。
+- `app/src/main/assets/topics.json` は内蔵の話題、`lines.json` は気分ごとのセリフ。
+- `docs/` は人向けの資料と図。実装には使わない。図は `art/promo_figures.py`（紹介用）、`art/layout_figure.py`、`art/docs_figures.py` で描く PNG にする（共通のスキル `docs-with-diagrams` の「PNG を使わない」の例外）。
 
 ## 絵
 
@@ -53,9 +38,9 @@
   3. `warawa_body`（ImageView、固定。後ろ髪・装束）
   4. 顔（ViewFlipper `face_flipper`、`faceIntervalMs` ごとにめくる。耳・前髪・表情・小物を含む）
 - 全レイヤーのビューポートは 140×128。すべて `scaleType="fitCenter"` で重ねるので位置がずれない。
-- 気分ごとのコマ列と間隔は `art/sequences.json` の `moods.<気分名>` が正。
+- 気分ごとのコマ列と間隔は `art/sequences.json` の `moods.<気分名>` に入る。`art/export_vd.py` が丸ごと書き出す生成物なので、手で直しても次の書き出しで消える。
   - `face` / `tail`：drawable 名の列。同じ名前を並べると、そのコマが長く表示される。
-  - `faceIntervalMs`：500、`tailIntervalMs`：1500。
+  - 間隔（`faceIntervalMs` / `tailIntervalMs`）は `art/export_vd.py` で変える。
 - 絵を変えるときは `art/draw.py`（パーツと気分の定義 `MOODS` / `TAILS`）を直し、`art/export_vd.py` の `CHOSEN`（アプリの気分名と `MOODS` のキーの対応）を合わせてから、リポジトリ直下で `python art/export_vd.py .` を実行する。drawable、`art/sequences.json`、`art/svg/` が作り直される。
 - 依存：`pip install cairocffi pillow`。
 
@@ -82,34 +67,18 @@
 
 ## ウィジェット
 
-- サイズ別のレイアウトを `RemoteViews(Map<SizeF, RemoteViews>)` で出し分ける。キーはランチャーが渡す実際の大きさ（`OPTION_APPWIDGET_SIZES`）。高さ 250dp 以上は `widget_tall`、それ以外で幅 250dp 以上は `widget_wide`、残りは `widget_small`。大きさが変わったら描き直す。
-- 既定サイズは 4×2（`targetCellWidth=4`、`targetCellHeight=2`）。2×2〜4×4 にリサイズできる。
-- `widget_wide`（4×2）：横並び。上下は高さの1割ずつを透明な余白にする。周囲の余白は 10dp。左にステージとその下に「詳しく話す」、右に吹き出し（高さ全部）。ステージと吹き出しは、しっぽを除いて同じ幅にする。
-- `widget_small`（2×2）：上にステージ、下に吹き出し（高さ 60dp）。
-- `widget_tall`（高さ3セル以上）：縦並び。ステージ（残りの高さ全部）、吹き出し（高さ 112dp）。
-- 吹き出しは形・文字・▼ をまとめて `BubbleImage` が画像に描き、`setImageViewBitmap` で渡す。ウィジェットの TextView は同梱の書体を読めないため。読み上げ用に `contentDescription` へ文を入れる。
-- 書体は Zen丸ゴシック Medium（`res/font/`、SIL OFL。ライセンスは `assets/licenses/`）。文字は 12〜18sp で、枠に収まる最大の大きさにする。12sp でも入らなければ末尾を `…` で省略する。
-- ステージは吹き出しと同じ色の面で囲む（`drawable/panel.xml` を空ごとの色に染める）。
-- 角の丸さは、ウィジェットの背景・ステージの枠・ボタン・吹き出しのすべてを 12dp（`dimen/corner`）で揃える。背景には `clipToOutline` を付け、ランチャーに丸め直させない。
-- 吹き出しにはわらわの方を向くしっぽを付ける（`widget_wide` は左向き、ほかは上向き）。
-- 名札は置かない。タップできる印として、吹き出しの右下に小さな ▼ を出す。
-- 「詳しく話す」ボタン（ステージの枠と同じ幅、高さ 34dp、線だけの枠を吹き出しと同じ書体で `BubbleImage.button` が描く）を、`widget_wide` ではわらわの下、`widget_tall` では吹き出しの下に置く。`widget_small` には場所がないので置かない。
-- 全文と履歴はアプリ（ランチャーのアイコンから開く）で読める。
-- view id：ステージは `stage`、吹き出しは `bubble`。
-- タップ：
-  - `stage`：`WidgetActionReceiver.ACTION_REACT`（照れる／ふふん）。
-  - `bubble`：`ACTION_TALK`（次の話題）。
-  - `chat`（「詳しく話す」ボタン）：`https://claude.ai/new?q=…` を開く。Claude アプリがあればアプリで、なければブラウザで、吹き出しに出ている文を入力欄に入れた新しいチャットになる。送信は持ち主が押す。
-- 気分が変わったら、その気分の `face` / `tail` の列で `widget_frame` を子に持つようにフリッパーを組み直し（`removeAllViews` → `addView`）、`setFlipInterval` を設定して `updateAppWidget` する。
-- 背景は時間帯で変わる。上から下へのグラデーションで、不透明度は 68%。`tick` の描き直しで切り替わるので、最大15分ほど遅れる。
+色は `res/values/colors.xml`、寸法は `res/layout/` と `WidgetRenderer.kt` / `BubbleImage.kt` が正。
 
-  | 空 | 時間 | 背景（上 → 下） | 吹き出し（不透明度 62%） |
-  | --- | --- | --- | --- |
-  | `day` | 6:00〜16:00 | `#5B9BD0` → `#A9D3EA` | `#1F4468` |
-  | `evening` | 16:00〜19:00 | `#6A4A8C` → `#D9785A` | `#4A2747` |
-  | `night` | 19:00〜6:00 | `#2E2656` | `#1C1638` |
-
-- 色：吹き出しとボタンの文字 `#FFF3E6`（ボタンは `day` だけ、空が明るいので `#1F4468`）、▼ `#F6B9A8`。ダークモードでも同じ。
+- 高さ 250dp 以上は `widget_tall`、それ以外で幅 250dp 以上は `widget_wide`、残りは `widget_small`。2×2〜4×4 にリサイズできる。大きさはランチャーが渡す実際の値を使い、変わったら描き直す。
+- 吹き出しの画像の大きさは、レイアウトの余白と比率から `WidgetRenderer.layout` で計算している。レイアウトの寸法を変えるときは、両方を直す。
+- 吹き出しとボタンは `BubbleImage` が画像に描く。ウィジェットの TextView は同梱の書体を読めないため。読み上げ用に `contentDescription` へ文を入れる。
+- 吹き出しの文字は、枠に収まる最大の大きさにする。最小でも入らなければ末尾を `…` で省略する。
+- `widget_wide` は上下に透明な余白を取り、ステージと吹き出しを、しっぽを除いて同じ幅にする。しっぽはわらわの方へ向ける。
+- 角の丸さは、すべて `dimen/corner` で揃える。背景には `clipToOutline` を付け、ランチャーに丸め直させない。
+- 名札は置かない。タップできる印として、吹き出しの右下に小さな ▼ を出す。「詳しく話す」ボタンは、場所がない `widget_small` には置かない。
+- タップ：わらわは反応（照れる／ふふん）、吹き出しは次の話題、「詳しく話す」は吹き出しの文を入力欄に入れた Claude の新しいチャット。送信は持ち主が押す。
+- 空は `day`（6:00〜16:00）、`evening`（16:00〜19:00）、`night`（19:00〜6:00）。背景・吹き出し・ステージの枠の色が変わる。`tick` の描き直しで切り替わるので、最大15分ほど遅れる。
+- 背景と吹き出しは、壁紙が見えるよう半透明にする。ダークモードでも色は同じ。`day` のボタンだけは、空が明るいので濃い色にする。
 - 画面が消えている間はフリッパーが止まる。これは仕様どおり。
 
 ## 話題
@@ -136,14 +105,12 @@
 
 ## アプリ画面
 
-- わらわのプレビュー：ウィジェットと同じ4層を重ね、同じ `sequences.json` でコマを送る。
-- 吹き出し：ウィジェットと同じ文・書体・空ごとの色で、上向きのしっぽを付ける。背景が濃いので色は透かさない。
-- [話して]（吹き出しのタップと同じ）と [撫でる]（本体タップと同じ）。
-- 状態：Claude が考えた話題の残り件数と取得した日時、次の話題までの分数。
-- Claudeに話題を頼む：Routine の URL とトークンを1つの欄に続けて貼って保存する。保存後は、最後に頼んだ結果と [トークンを消す] だけを出す。
-- 天気の話：[位置を教える] →［「常に許可」にする］の2段階で許可を取る。そろったら、最後に見た天気と日時を出す。
-- 気分を試すボタン：押すとその気分が1分間、ウィジェットとプレビューの両方に出る。
-- 話題の履歴：新しい順、日時とタグつき。触れると、その話題で Claude の新しいチャットを開く。
+画面の部品は `ui/MainActivity.kt` が正。
+
+- プレビューと吹き出しは、ウィジェットと同じ絵・コマ・文・書体・空の色を使う。背景が濃いので、色は透かさない。
+- [話して] は吹き出しのタップ、[撫でる] は本体のタップと同じ。
+- 保存したトークンは、二度と画面に出さない。
+- 位置の許可は、Android の決まりで「使用中」→「常に許可」の2段階で取る。
 
 ## ビルドと配布
 
@@ -159,4 +126,4 @@
 - drawable は名前で引く（`getIdentifier`）。そのためリソースの縮小（`isShrinkResources`）は使わない。
 - 文言はすべてわらわの口調で書く（一人称「わらわ」、相手は「そなた」、敬語は使わない）。
 - 動作確認は、CI が作った APK を実機に入れて行う。
-- 気分の優先順位・時刻の境目・話題の選び方・話題を頼む間隔・天気の文は `app/src/test/` の `RulesTest` で守る。これらの規則を変えるときは、テストも合わせて直す。
+- 気分の優先順位・時刻の境目・話題の選び方・話題を頼む間隔・天気の文・同梱の JSON は `app/src/test/` の `RulesTest` で守る。これらの規則を変えるときは、テストも合わせて直す。
