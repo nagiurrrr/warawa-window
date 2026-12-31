@@ -158,12 +158,12 @@ def sequence_figure(path):
     zf = lambda size: ImageFont.truetype(zen, size * k)
     claude, hub, app, sky = range(4)
     actors = [("話題を書く係", "クラウドのClaude", INDIGO), ("GitHub", "話題の置き場", INDIGO),
-              ("わらわウィンドウ", "スマホ", RED), ("Open-Meteo", "天気予報", INDIGO)]
+              ("わらわウィンドウ", "スマホ", RED), ("外部API", "例：天気予報", INDIGO)]
     at = lambda i: W / len(actors) * (i + 0.5)
     # (text,) heads a part, (actor, text) is done alone, (from, to, text) is sent; a leading "<" marks an answer.
     rows = [("6時間ごと、または残り5件を切った時",),
-            (app, "今いる場所を調べる"), (app, sky, "ここの天気は？"), (sky, app, "<天気を返す"),
-            (app, claude, "天気を添えて「書いておくれ」"), (hub, claude, "<好きなものを読む"),
+            (app, "今いる場所を調べる"), (app, sky, "例：ここの天気は？"), (sky, app, "<例：天気を返す"),
+            (app, claude, "天気などを添えて「書いておくれ」"), (hub, claude, "<好きなものを読む"),
             (claude, "話題を10件書く"), (claude, hub, "話題を置く"),
             ("数分後と、1時間ごと",),
             (app, hub, "新しい話題は？"), (hub, app, "<話題を渡す"), (app, "吹き出しに出す")]
